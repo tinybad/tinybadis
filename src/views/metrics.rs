@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,6 +17,7 @@ mod alerts_dialog;
 mod command_stats;
 mod overview;
 mod raw_info;
+mod studio;
 
 use crate::connection::{ServerCommand, get_server};
 use crate::helpers::saves_files;
@@ -161,6 +163,7 @@ impl MetricsRange {
 }
 
 pub struct ZedisMetrics {
+    studio: studio::Studio,
     server_state: Entity<ZedisServerState>,
     server_id: String,
     active_tab: MetricsTab,
@@ -426,6 +429,7 @@ impl ZedisMetrics {
         }));
 
         let mut this = Self {
+            studio: Default::default(),
             server_state,
             server_id,
             active_tab: initial_tab,
@@ -476,6 +480,7 @@ impl ZedisMetrics {
             return;
         }
         self.range = range;
+        self.studio.reset_range();
         if range == MetricsRange::Live {
             let history = get_metrics_cache().list_metrics(&self.server_id);
             self.metrics_chart_data = convert_metrics_to_chart_data(history, TIME_FORMAT);
@@ -485,15 +490,17 @@ impl ZedisMetrics {
         let server_id = self.server_id.clone();
         cx.notify();
         cx.spawn(async move |this, cx| {
+            let expected_server = server_id.clone();
             let history = cx
                 .background_spawn(async move {
                     load_persisted_metrics(&server_id, range.duration_ms(), range.max_points()).await
                 })
                 .await;
             let _ = this.update(cx, |state, cx| {
-                if state.range != range {
+                if state.range != range || state.server_id != expected_server {
                     return;
                 }
+                state.studio.history = Some(history.clone());
                 state.metrics_chart_data = convert_metrics_to_chart_data(history, range.time_format());
                 cx.notify();
             });
@@ -518,6 +525,7 @@ impl ZedisMetrics {
         let server_id = self.server_state.read(cx).server_id().to_string();
         let server_changed = server_id != self.server_id;
         if server_changed {
+            self.studio = Default::default();
             self.server_id = server_id;
             self.range = MetricsRange::Live;
             self.latest_metrics = None;
@@ -732,27 +740,41 @@ impl Render for ZedisMetrics {
             });
 
         let subbar = (active_tab == MetricsTab::Overview).then(|| {
-            panel_subbar().child(
-                ButtonGroup::new("metrics-range")
-                    .compact()
-                    .small()
-                    .outline()
-                    .children(MetricsRange::ALL.into_iter().map(|range| {
-                        Button::new(range.button_id())
-                            .label(i18n_metrics(cx, range.label_key()))
-                            .selected(self.range == range)
-                    }))
-                    .on_click(cx.listener(|this, clicks: &Vec<usize>, _window, cx| {
-                        if let Some(&range) = clicks.first().and_then(|ix| MetricsRange::ALL.get(*ix)) {
-                            this.set_range(range, cx);
-                        }
-                    })),
-            )
+            panel_subbar()
+                .child(
+                    Button::new("tinybadis-studio")
+                        .small()
+                        .outline()
+                        .label(studio::tr(cx, "诊断中心", "Diagnostics"))
+                        .selected(self.studio.open)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.studio.open = !this.studio.open;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    ButtonGroup::new("metrics-range")
+                        .compact()
+                        .small()
+                        .outline()
+                        .children(MetricsRange::ALL.into_iter().map(|range| {
+                            Button::new(range.button_id())
+                                .label(i18n_metrics(cx, range.label_key()))
+                                .selected(self.range == range)
+                        }))
+                        .on_click(cx.listener(|this, clicks: &Vec<usize>, _window, cx| {
+                            if let Some(&range) = clicks.first().and_then(|ix| MetricsRange::ALL.get(*ix)) {
+                                this.set_range(range, cx);
+                            }
+                        })),
+                )
         });
 
         let body: gpui::AnyElement = match active_tab {
             MetricsTab::Overview => {
-                if self.latest_metrics.is_none() {
+                if self.studio.open {
+                    self.render_studio(cx).into_any_element()
+                } else if self.latest_metrics.is_none() {
                     ZedisSkeletonLoading::new()
                         .text(i18n_common(cx, "loading"))
                         .into_any_element()

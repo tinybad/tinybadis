@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=tinybadis
+Exec=tinybadis %u
+# Basename must match cargo-appimage's `{bin}.png` copy and the runtime
+# Wayland app_id (`tinybadis`) so KDE/GNOME can resolve the window icon.
+Icon=tinybadis
+Type=Application
+Categories=Development;Database;
+# redis:// / rediss:// / tinybadis:// links open in tinybadis (the link arrives as the %u argument).
+MimeType=x-scheme-handler/redis;x-scheme-handler/rediss;x-scheme-handler/tinybadis;
+Comment=A High-Performance Redis Client
+Terminal=false
+StartupWMClass=tinybadis
+StartupNotify=true

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +22,7 @@
 //! rejected.
 
 use std::fmt;
+const SCHEME: &[u8] = b"tinybadis://";
 
 /// Parsed `zedis://` deep link targeting a server, database, key, or view.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +55,7 @@ pub enum DeepLinkError {
 impl fmt::Display for DeepLinkError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidScheme => f.write_str("invalid zedis:// URI scheme or path"),
+            Self::InvalidScheme => f.write_str("invalid tinybadis:// URI scheme or path"),
             Self::ContainsCredentials => f.write_str("deep links must not contain credentials"),
             Self::MissingServer => f.write_str("missing required 'server' parameter"),
             Self::InvalidDb(val) => write!(f, "invalid database index '{val}'"),
@@ -67,7 +69,10 @@ impl std::error::Error for DeepLinkError {}
 /// Returns `true` if `raw` starts with `zedis://` (case-insensitive, after trimming whitespace).
 pub fn is_zedis_deep_link(raw: &str) -> bool {
     let trimmed = raw.trim();
-    trimmed.len() >= 8 && trimmed.as_bytes()[..8].eq_ignore_ascii_case(b"zedis://")
+    trimmed
+        .as_bytes()
+        .get(..SCHEME.len())
+        .is_some_and(|s| s.eq_ignore_ascii_case(SCHEME))
 }
 
 impl DeepLink {
@@ -79,7 +84,7 @@ impl DeepLink {
         if !is_zedis_deep_link(trimmed) {
             return Err(DeepLinkError::InvalidScheme);
         }
-        let rest = &trimmed[8..];
+        let rest = &trimmed[SCHEME.len()..];
         // Strip fragment (#...) if present on the raw URI (note: `#` inside a key must be `%23`).
         let without_fragment = rest.split('#').next().unwrap_or(rest);
         let (target, query) = without_fragment.split_once('?').ok_or(DeepLinkError::MissingServer)?;
@@ -122,7 +127,7 @@ impl DeepLink {
             }
             let (raw_k, raw_v) = pair.split_once('=').unwrap_or((pair, ""));
             let k = percent_decode(raw_k, true)?;
-            if k.eq_ignore_ascii_case("zedis") {
+            if k.eq_ignore_ascii_case("tinybadis") {
                 let v = percent_decode(raw_v, true)?;
                 if v.trim().is_empty() {
                     return Ok(None);
@@ -200,7 +205,7 @@ impl DeepLink {
 
     /// Format as a `zedis://open?...` URI with RFC 3986 percent-encoding.
     pub fn to_zedis_uri(&self) -> String {
-        let mut out = String::from("zedis://open");
+        let mut out = String::from("tinybadis://open");
         self.append_query_params(&mut out);
         out
     }
@@ -295,7 +300,7 @@ mod tests {
 
     #[test]
     fn parses_standard_deep_link() {
-        let link = DeepLink::parse("zedis://open?server=prod-cache&db=2&key=user%3A42&view=editor")
+        let link = DeepLink::parse("tinybadis://open?server=prod-cache&db=2&key=user%3A42&view=editor")
             .expect("should parse valid deep link");
         assert_eq!(
             link,
@@ -310,11 +315,11 @@ mod tests {
 
     #[test]
     fn parses_open_with_slash_and_empty_target() {
-        let with_slash = DeepLink::parse("zedis://open/?server=local&db=0").expect("should parse open/");
+        let with_slash = DeepLink::parse("tinybadis://open/?server=local&db=0").expect("should parse open/");
         assert_eq!(with_slash.server, "local");
         assert_eq!(with_slash.db, Some(0));
 
-        let root_query = DeepLink::parse("zedis://?server=local&key=foo").expect("should parse root query");
+        let root_query = DeepLink::parse("tinybadis://?server=local&key=foo").expect("should parse root query");
         assert_eq!(root_query.server, "local");
         assert_eq!(root_query.key.as_deref(), Some("foo"));
     }
@@ -328,7 +333,7 @@ mod tests {
             view: Some("slowlog".to_string()),
         };
         let uri = original.to_zedis_uri();
-        assert!(uri.starts_with("zedis://open?server="));
+        assert!(uri.starts_with("tinybadis://open?server="));
         let parsed = DeepLink::parse(&uri).expect("round-trip parse should succeed");
         assert_eq!(parsed, original);
 
@@ -343,23 +348,23 @@ mod tests {
     #[test]
     fn rejects_embedded_credentials_and_secrets() {
         assert_eq!(
-            DeepLink::parse("zedis://user:secret@open?server=prod"),
+            DeepLink::parse("tinybadis://user:secret@open?server=prod"),
             Err(DeepLinkError::ContainsCredentials)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=user:pass@127.0.0.1:6379"),
+            DeepLink::parse("tinybadis://open?server=user:pass@127.0.0.1:6379"),
             Err(DeepLinkError::ContainsCredentials)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=redis://127.0.0.1:6379"),
+            DeepLink::parse("tinybadis://open?server=redis://127.0.0.1:6379"),
             Err(DeepLinkError::ContainsCredentials)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=prod&password=123"),
+            DeepLink::parse("tinybadis://open?server=prod&password=123"),
             Err(DeepLinkError::ContainsCredentials)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=prod&token=abc"),
+            DeepLink::parse("tinybadis://open?server=prod&token=abc"),
             Err(DeepLinkError::ContainsCredentials)
         );
     }
@@ -367,19 +372,19 @@ mod tests {
     #[test]
     fn rejects_missing_server_and_invalid_db() {
         assert_eq!(
-            DeepLink::parse("zedis://open?db=0&key=foo"),
+            DeepLink::parse("tinybadis://open?db=0&key=foo"),
             Err(DeepLinkError::MissingServer)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=&key=foo"),
+            DeepLink::parse("tinybadis://open?server=&key=foo"),
             Err(DeepLinkError::MissingServer)
         );
         assert_eq!(
-            DeepLink::parse("zedis://open?server=prod&db=abc"),
+            DeepLink::parse("tinybadis://open?server=prod&db=abc"),
             Err(DeepLinkError::InvalidDb("abc".to_string()))
         );
         assert_eq!(
-            DeepLink::parse("zedis://unknown-action?server=prod"),
+            DeepLink::parse("tinybadis://unknown-action?server=prod"),
             Err(DeepLinkError::InvalidScheme)
         );
     }
@@ -399,9 +404,10 @@ mod tests {
         assert_eq!(direct.db, Some(1));
         assert_eq!(direct.key.as_deref(), Some("a:b"));
 
-        let wrapped = DeepLink::from_query_str("?zedis=zedis%3A%2F%2Fopen%3Fserver%3Dstaging%26db%3D3%26key%3Dk1")
-            .expect("wrapped zedis param should parse")
-            .expect("should return Some");
+        let wrapped =
+            DeepLink::from_query_str("?tinybadis=tinybadis%3A%2F%2Fopen%3Fserver%3Dstaging%26db%3D3%26key%3Dk1")
+                .expect("wrapped tinybadis param should parse")
+                .expect("should return Some");
         assert_eq!(wrapped.server, "staging");
         assert_eq!(wrapped.db, Some(3));
         assert_eq!(wrapped.key.as_deref(), Some("k1"));
@@ -409,8 +415,8 @@ mod tests {
 
     #[test]
     fn detects_zedis_scheme_case_insensitively() {
-        assert!(is_zedis_deep_link("zedis://open?server=a"));
-        assert!(is_zedis_deep_link("  ZEDIS://open?server=a "));
+        assert!(is_zedis_deep_link("tinybadis://open?server=a"));
+        assert!(is_zedis_deep_link("  TINYBADIS://open?server=a "));
         assert!(!is_zedis_deep_link("redis://127.0.0.1:6379"));
         assert!(!is_zedis_deep_link("https://example.com"));
     }

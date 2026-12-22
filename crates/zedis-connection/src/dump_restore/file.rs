@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -179,7 +180,7 @@ impl<R: Read> DumpReader<R> {
         reader.read_exact_crc(&mut magic)?;
         if &magic != MAGIC_HEADER {
             return Err(Error::Invalid {
-                message: "not a zedis dump file".to_string(),
+                message: "not a tinybadis dump file".to_string(),
             });
         }
         let mut version_buf = [0u8; 2];
@@ -482,7 +483,7 @@ mod tests {
         buf[0] = b'X';
         match DumpReader::open(Cursor::new(&buf)) {
             Ok(_) => panic!("bad magic must fail"),
-            Err(e) => assert!(e.to_string().to_lowercase().contains("zedis")),
+            Err(e) => assert!(e.to_string().to_lowercase().contains("tinybadis")),
         }
     }
 

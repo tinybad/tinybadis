@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -222,7 +223,7 @@ mod tests {
     fn about_page_exposes_distinct_label_nodes_and_selectable_sysinfo(cx: &mut TestAppContext) {
         cx.update(gpui_kit::component::init);
         let config = AboutConfig {
-            name: "Zedis".into(),
+            name: "tinybadis".into(),
             logo: Arc::new(Image::from_bytes(ImageFormat::Png, Vec::new())),
             lines: vec![
                 AboutLine::sm("Version 0.18.0"),
@@ -249,7 +250,7 @@ mod tests {
             let labels = window.find_all_by_role(Role::Label);
             let values: Vec<&str> = labels.iter().filter_map(|node| node.value()).collect();
             for expected in [
-                "Zedis",
+                "tinybadis",
                 "Version 0.18.0",
                 "Native Redis GUI",
                 "Apache-2.0 License",

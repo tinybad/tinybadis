@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -374,7 +375,7 @@ impl ExportFormat {
     /// Suggested file extension.
     pub fn extension(self) -> &'static str {
         match self {
-            ExportFormat::Binary => "zedis-dump",
+            ExportFormat::Binary => "tinybadis-dump",
             ExportFormat::Json => "json",
             ExportFormat::Csv => "csv",
             ExportFormat::CommandScript => "redis",

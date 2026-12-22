@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -794,7 +795,7 @@ mod tests {
                     amount: 15_000,
                     args: vec!["SCAN".into(), "0".into()],
                     client_addr: Some("127.0.0.1:50000".into()),
-                    client_name: Some("zedis:v0.25.0-conn".into()),
+                    client_name: Some("tinybadis:v0.25.0-conn".into()),
                 };
                 this.all_rows = vec![SlowLogRow::from_entry(&own_entry, CommandLogKind::Slow)];
                 this.apply_filters(cx);

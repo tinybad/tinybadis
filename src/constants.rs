@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,7 +15,7 @@
 use gpui::{Pixels, px};
 
 /// User-facing application name (window title, menus, About).
-pub const APP_NAME: &str = "Zedis";
+pub const APP_NAME: &str = "tinybadis";
 
 /// Freedesktop / Wayland `app_id` for AppImage and tarball installs.
 ///
@@ -22,7 +23,7 @@ pub const APP_NAME: &str = "Zedis";
 /// `Icon=` / `StartupWMClass` fields so KDE/GNOME can resolve the name and
 /// icon. Flatpak overrides this at runtime via `$FLATPAK_ID`
 /// (`io.github.vicanso.zedis`) — see [`linux_app_id`].
-pub const APP_ID: &str = "zedis";
+pub const APP_ID: &str = "tinybadis";
 
 /// Wayland/X11 application id for the running process.
 ///

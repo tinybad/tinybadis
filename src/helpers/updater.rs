@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -97,10 +98,10 @@ type Result<T, E = Error> = std::result::Result<T, E>;
 /// Only tagged releases are mirrored, which also keeps the nightly question
 /// out of it: [`fetch_from_release_list`] stays GitHub-only because the
 /// rolling build is not there to find.
-const GITEE_API: &str = "https://gitee.com/api/v5/repos/vicanso/zedis";
+const GITEE_API: &str = "https://gitee.com/api/v5/repos/tinybad/tinybadis";
 /// The mirror's web root. Attachments do not live under `/api` and need no
 /// token — see [`gitee_download_url`].
-const GITEE_REPO: &str = "https://gitee.com/vicanso/zedis";
+const GITEE_REPO: &str = "https://gitee.com/tinybad/tinybadis";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long to spend *reaching* a host, as opposed to how long a transfer
 /// may take. [`DOWNLOAD_TIMEOUT`] is five minutes because a large installer
@@ -111,7 +112,7 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /// Splitting the two abandons an unreachable host in seconds while a slow
 /// one still gets the whole transfer window.
 const REACH_TIMEOUT: Duration = Duration::from_secs(10);
-const USER_AGENT: &str = concat!("zedis/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("tinybadis/", env!("CARGO_PKG_VERSION"));
 
 /// The mirror's URL for one attachment of `tag` — spelled, not looked up.
 /// Gitee advertises exactly the shape GitHub uses, with no attachment id in
@@ -208,14 +209,14 @@ mod tests {
     /// *address* rather than a second lookup or a second manifest.
     #[test]
     fn the_mirror_url_is_spelled_the_same_way_githubs_is() {
-        let github = "https://github.com/vicanso/zedis/releases/download/v1.2.3/zedis-macos-aarch64.dmg";
+        let github = "https://github.com/tinybad/tinybadis/releases/download/v1.2.3/zedis-macos-aarch64.dmg";
         assert_eq!(
             gitee_mirror_of(github).as_deref(),
-            Some("https://gitee.com/vicanso/zedis/releases/download/v1.2.3/zedis-macos-aarch64.dmg")
+            Some("https://gitee.com/tinybad/tinybadis/releases/download/v1.2.3/zedis-macos-aarch64.dmg")
         );
         assert_eq!(
             gitee_download_url("v1.2.3", "latest.json"),
-            "https://gitee.com/vicanso/zedis/releases/download/v1.2.3/latest.json"
+            "https://gitee.com/tinybad/tinybadis/releases/download/v1.2.3/latest.json"
         );
         let tail = |url: &str| url.split_once("/releases/download/").map(|(_, t)| t.to_string());
         assert_eq!(
@@ -228,11 +229,11 @@ mod tests {
         // an already-mirrored URL must not be rewritten twice.
         assert_eq!(gitee_mirror_of("https://example.com/releases/download/v1/x"), None);
         assert_eq!(
-            gitee_mirror_of("https://gitee.com/vicanso/zedis/releases/download/v1.2.3/x.dmg"),
+            gitee_mirror_of("https://gitee.com/tinybad/tinybadis/releases/download/v1.2.3/x.dmg"),
             None
         );
         assert_eq!(
-            gitee_mirror_of("https://github.com/vicanso/zedis/releases/latest"),
+            gitee_mirror_of("https://github.com/tinybad/tinybadis/releases/latest"),
             None
         );
     }
@@ -250,7 +251,7 @@ mod tests {
           "prerelease": false, "name": "v1.2.3", "body": "notes",
           "created_at": "2026-09-20T00:00:00+08:00",
           "assets": [
-            {"browser_download_url": "https://gitee.com/vicanso/zedis/releases/download/v1.2.3/zedis-macos-aarch64.dmg",
+            {"browser_download_url": "https://gitee.com/tinybad/tinybadis/releases/download/v1.2.3/zedis-macos-aarch64.dmg",
              "name": "zedis-macos-aarch64.dmg"}
           ]
         }"#;
@@ -427,7 +428,7 @@ mod tests {
     #[test]
     fn an_install_stays_on_the_image_it_came_from() {
         for (os, kind, standard, fast) in [
-            ("macos", "dmg", "Zedis-aarch64.dmg", "Zedis-aarch64-fast.dmg"),
+            ("macos", "dmg", "tinybadis-aarch64.dmg", "tinybadis-aarch64-fast.dmg"),
             (
                 "windows",
                 "msi",
@@ -478,7 +479,7 @@ mod tests {
     #[test]
     fn the_fast_image_is_invisible_to_a_release_from_before_it() {
         for (name, os, kind) in [
-            ("Zedis-aarch64-fast.dmg", "macos", "dmg"),
+            ("tinybadis-aarch64-fast.dmg", "macos", "dmg"),
             ("zedis-windows-aarch64-fast.msi", "windows", "msi"),
             ("zedis-windows-aarch64-fast.zip", "windows", "zip"),
             ("zedis-aarch64-fast.AppImage.tar.gz", "linux", "appimage"),
@@ -526,7 +527,7 @@ mod tests {
 </array></dict></plist>"#;
         assert_eq!(
             mount_point_from_plist(xml),
-            Some(PathBuf::from("/Volumes/Zedis Installer"))
+            Some(PathBuf::from("/Volumes/tinybadis Installer"))
         );
         assert_eq!(mount_point_from_plist("<plist></plist>"), None);
     }
@@ -535,11 +536,11 @@ mod tests {
     #[test]
     fn bundle_root_is_the_app_directory_or_nothing() {
         assert_eq!(
-            bundle_root_of(Path::new("/Applications/Zedis.app/Contents/MacOS/Zedis")),
-            Some(PathBuf::from("/Applications/Zedis.app"))
+            bundle_root_of(Path::new("/Applications/tinybadis.app/Contents/MacOS/tinybadis")),
+            Some(PathBuf::from("/Applications/tinybadis.app"))
         );
         // Bare `cargo run` has no bundle to replace.
-        assert_eq!(bundle_root_of(Path::new("/Users/x/proj/target/debug/zedis")), None);
+        assert_eq!(bundle_root_of(Path::new("/Users/x/proj/target/debug/tinybadis")), None);
     }
 
     /// Build a DMG whose payload is `Zedis.app` carrying `id` as its
@@ -548,7 +549,7 @@ mod tests {
     fn fixture_dmg(dir: &Path, id: &str, marker: &[u8], volname: &str) -> PathBuf {
         let contents = dir.join("payload").join(BUNDLE_NAME).join("Contents");
         std::fs::create_dir_all(contents.join("MacOS")).expect("mkdir");
-        std::fs::write(contents.join("MacOS/Zedis"), marker).expect("write binary");
+        std::fs::write(contents.join("MacOS/tinybadis"), marker).expect("write binary");
         std::fs::write(
             contents.join("Info.plist"),
             format!(
@@ -578,7 +579,7 @@ mod tests {
     fn fixture_target(dir: &Path) -> PathBuf {
         let target = dir.join("Applications").join(BUNDLE_NAME);
         std::fs::create_dir_all(target.join("Contents/MacOS")).expect("mkdir target");
-        std::fs::write(target.join("Contents/MacOS/Zedis"), b"old build").expect("write old");
+        std::fs::write(target.join("Contents/MacOS/tinybadis"), b"old build").expect("write old");
         target
     }
 
@@ -598,7 +599,7 @@ mod tests {
         install_over(&target, &dmg).expect("in-place install");
 
         assert_eq!(
-            std::fs::read(target.join("Contents/MacOS/Zedis")).expect("read new"),
+            std::fs::read(target.join("Contents/MacOS/tinybadis")).expect("read new"),
             b"new build"
         );
         assert!(
@@ -622,7 +623,7 @@ mod tests {
         assert!(
             parked
                 .iter()
-                .any(|p| std::fs::read(p.join("Contents/MacOS/Zedis")).is_ok_and(|bytes| bytes == b"old build")),
+                .any(|p| std::fs::read(p.join("Contents/MacOS/tinybadis")).is_ok_and(|bytes| bytes == b"old build")),
             "the old bundle must survive in temp"
         );
         for p in parked {
@@ -647,7 +648,7 @@ mod tests {
 
         assert!(refused.is_err(), "a foreign identifier must be refused");
         assert_eq!(
-            std::fs::read(target.join("Contents/MacOS/Zedis")).expect("read old"),
+            std::fs::read(target.join("Contents/MacOS/tinybadis")).expect("read old"),
             b"old build",
             "the standing install must be untouched"
         );
@@ -673,10 +674,10 @@ mod tests {
     #[test]
     fn every_file_the_nightly_ships_is_read_as_its_manifest_row() {
         for (name, expected) in [
-            ("Zedis-aarch64.dmg", Some(("macos", "aarch64", "dmg"))),
-            ("Zedis-x86_64.dmg", Some(("macos", "x86_64", "dmg"))),
-            ("Zedis-aarch64-fast.dmg", Some(("macos", "aarch64", "dmg-fast"))),
-            ("Zedis-x86_64-fast.dmg", Some(("macos", "x86_64", "dmg-fast"))),
+            ("tinybadis-aarch64.dmg", Some(("macos", "aarch64", "dmg"))),
+            ("tinybadis-x86_64.dmg", Some(("macos", "x86_64", "dmg"))),
+            ("tinybadis-aarch64-fast.dmg", Some(("macos", "aarch64", "dmg-fast"))),
+            ("tinybadis-x86_64-fast.dmg", Some(("macos", "x86_64", "dmg-fast"))),
             ("zedis-windows-x86_64.msi", Some(("windows", "x86_64", "msi"))),
             ("zedis-windows-x86_64.msi.zip", Some(("windows", "x86_64", "msizip"))),
             ("zedis-windows-aarch64.zip", Some(("windows", "aarch64", "zip"))),

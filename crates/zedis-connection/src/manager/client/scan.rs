@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -421,41 +422,51 @@ impl RedisClient {
             return Ok((cur.clone(), vec![vec![]; cur.len()]));
         }
 
-        // Build one Option<Cmd> per master: Some for active nodes, None for completed ones.
-        let cmds: Vec<Option<Cmd>> = cur
-            .iter()
-            .map(|&cursor| {
-                if first_scan || cursor != 0 {
-                    let mut c = cmd("SCAN");
-                    c.cursor_arg(cursor).arg("MATCH").arg(pattern).arg("COUNT").arg(count);
-                    // Redis 6.0+ server-side type filter (gated by the caller).
-                    if let Some(t) = type_filter {
-                        c.arg("TYPE").arg(t);
+        let active = cur.iter().filter(|&&c| first_scan || c != 0).count();
+        let read = |count: u64| async move {
+            // Build one Option<Cmd> per master: Some for active nodes, None for completed ones.
+            let cmds: Vec<Option<Cmd>> = cur
+                .iter()
+                .map(|&cursor| {
+                    if first_scan || cursor != 0 {
+                        let mut c = cmd("SCAN");
+                        c.cursor_arg(cursor).arg("MATCH").arg(pattern).arg("COUNT").arg(count);
+                        // Redis 6.0+ server-side type filter (gated by the caller).
+                        if let Some(t) = type_filter {
+                            c.arg("TYPE").arg(t);
+                        }
+                        Some(c)
+                    } else {
+                        None
                     }
-                    Some(c)
-                } else {
-                    None
+                })
+                .collect();
+
+            let values: Vec<Option<(u64, Vec<Vec<u8>>)>> = self.query_async_masters_with_option(cmds).await?;
+
+            let mut next_cursors = cur;
+            let mut keys_per_node: Vec<Vec<String>> = vec![vec![]; next_cursors.len()];
+
+            for (idx, result) in values.into_iter().enumerate() {
+                if let Some((new_cursor, keys_in_node)) = result {
+                    next_cursors[idx] = new_cursor;
+                    let mut node_keys = Vec::with_capacity(keys_in_node.len());
+                    for k in keys_in_node {
+                        node_keys.push(String::from_utf8_lossy(&k).into_owned());
+                    }
+                    keys_per_node[idx] = node_keys;
                 }
-            })
-            .collect();
-
-        let values: Vec<Option<(u64, Vec<Vec<u8>>)>> = self.query_async_masters_with_option(cmds).await?;
-
-        let mut next_cursors = cur;
-        let mut keys_per_node: Vec<Vec<String>> = vec![vec![]; next_cursors.len()];
-
-        for (idx, result) in values.into_iter().enumerate() {
-            if let Some((new_cursor, keys_in_node)) = result {
-                next_cursors[idx] = new_cursor;
-                let mut node_keys = Vec::with_capacity(keys_in_node.len());
-                for k in keys_in_node {
-                    node_keys.push(String::from_utf8_lossy(&k).into_owned());
-                }
-                keys_per_node[idx] = node_keys;
             }
-        }
 
-        Ok((next_cursors, keys_per_node))
+            Ok((next_cursors, keys_per_node))
+        };
+        #[cfg(not(target_family = "wasm"))]
+        return crate::budget::admitted(&self.server_id, count, active, read, |(_, rows)| {
+            rows.iter().map(Vec::len).sum()
+        })
+        .await;
+        #[cfg(target_family = "wasm")]
+        read(count).await
     }
 
     /// Continues a SCAN operation.

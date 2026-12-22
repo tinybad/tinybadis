@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +19,7 @@
 
 use tracing::info;
 
+pub mod budget;
 pub mod clients;
 pub mod error;
 pub mod floors;

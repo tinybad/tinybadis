@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -60,7 +61,7 @@ const SNIFF_LEN: usize = 4 * 1024;
 /// the extension — a renamed file still imports.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImportFormat {
-    /// The framed `DUMP`/`RESTORE` bundle (`.zedis-dump`).
+    /// The framed `DUMP`/`RESTORE` bundle (`.tinybadis-dump`).
     Binary,
     /// The JSON array written by the readable export.
     Json,
@@ -87,7 +88,7 @@ pub fn sniff_import_format(head: &[u8]) -> Result<ImportFormat> {
         return Ok(ImportFormat::Csv);
     }
     Err(Error::Invalid {
-        message: "unrecognized import file — expected a .zedis-dump bundle, a JSON array export, or a CSV export"
+        message: "unrecognized import file — expected a .tinybadis-dump bundle, a JSON array export, or a CSV export"
             .to_string(),
     })
 }

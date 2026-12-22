@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -229,7 +230,7 @@ fn classify_denial(text: &str) -> WriteVerdict {
 /// Key name for the write probes. Fresh per call, so it cannot collide with
 /// a real key: `SET … XX` only ever meets an absent key and stays a no-op.
 fn probe_key() -> String {
-    format!("zedis:acl-probe:{}", Uuid::now_v7())
+    format!("tinybadis:acl-probe:{}", Uuid::now_v7())
 }
 
 /// Fallback when `ACL DRYRUN` is unavailable (before 7.0) or denied to this
@@ -1201,7 +1202,7 @@ mod tests {
             WriteVerdict::CommandDenied
         );
         assert_eq!(
-            classify_denial("User scoped has no permissions to access the 'zedis:acl-probe:x' key"),
+            classify_denial("User scoped has no permissions to access the 'tinybadis:acl-probe:x' key"),
             WriteVerdict::KeyDenied
         );
         assert_eq!(
@@ -1225,7 +1226,7 @@ mod tests {
     fn probe_keys_never_repeat() {
         let a = probe_key();
         let b = probe_key();
-        assert!(a.starts_with("zedis:acl-probe:"));
+        assert!(a.starts_with("tinybadis:acl-probe:"));
         assert_ne!(
             a, b,
             "a repeated probe key could meet a key the previous probe left behind"

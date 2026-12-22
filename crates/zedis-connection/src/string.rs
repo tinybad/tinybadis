@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -240,7 +241,8 @@ pub fn redis_value_to_string(v: &Value) -> String {
 /// Version prefix marking a passphrase-protected share token produced by
 /// [`encrypt_share`]. Lets the import dialog tell an encrypted blob apart
 /// from plain JSON and reveal its passphrase input.
-const SHARE_TOKEN_PREFIX: &str = "ZEDIS1.";
+const SHARE_TOKEN_PREFIX: &str = "TINYBADIS1.";
+const LEGACY_SHARE_PREFIX: &str = "ZEDIS1.";
 /// Argon2id salt length prepended to the share payload.
 const SHARE_SALT_LEN: usize = 16;
 /// AES-GCM nonce length following the salt.
@@ -248,7 +250,7 @@ const SHARE_NONCE_LEN: usize = 12;
 
 /// Whether `s` looks like an encrypted share token (vs plain export JSON).
 pub fn is_share_token(s: &str) -> bool {
-    s.trim_start().starts_with(SHARE_TOKEN_PREFIX)
+    s.trim_start().starts_with(SHARE_TOKEN_PREFIX) || s.trim_start().starts_with(LEGACY_SHARE_PREFIX)
 }
 
 /// Argon2id (default params) passphrase → 256-bit AES key.
@@ -286,6 +288,7 @@ pub fn decrypt_share(token: &str, passphrase: &str) -> Result<String> {
     let body = token
         .trim()
         .strip_prefix(SHARE_TOKEN_PREFIX)
+        .or_else(||token.trim().strip_prefix(LEGACY_SHARE_PREFIX))
         .ok_or_else(|| Error::Invalid {
             message: "not a share token".to_string(),
         })?;

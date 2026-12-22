@@ -1,3 +1,11 @@
+# tinybadis
+
+## [0.20.1] Windows preview
+
+- Explore incident history, client activity, expiration risks and cluster capacity in the diagnostics center.
+- Control key scanning with per-connection budgets.
+- Compare JSON snapshots and preview bulk changes.
+
 # Changelog
 
 ## [0.20.1](https://github.com/vicanso/zedis/compare/v0.20.0..v0.20.1) - 2026-12-21

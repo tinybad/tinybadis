@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -73,14 +74,14 @@ impl DiagnosticsInput {
     }
 }
 
-/// Writes `zedis-diagnostics-<stamp>.zip` to the Downloads folder (the config
+/// Writes `tinybadis-diagnostics-<stamp>.zip` to the Downloads folder (the config
 /// dir when there is none — App Store sandbox) and returns its path.
 pub fn export_diagnostics(input: &DiagnosticsInput) -> io::Result<PathBuf> {
     let dir = get_download_dir()
         .or_else(|| get_or_create_config_dir().ok())
         .ok_or_else(|| io::Error::other("no directory to write the bundle to"))?;
     let path = dir.join(format!(
-        "zedis-diagnostics-{}.zip",
+        "tinybadis-diagnostics-{}.zip",
         ZonedDateTime::now().strftime("%Y%m%d-%H%M%S")
     ));
     let archive = build_archive(input, logs_dir().as_deref())?;
@@ -91,7 +92,7 @@ pub fn export_diagnostics(input: &DiagnosticsInput) -> io::Result<PathBuf> {
 fn build_archive(input: &DiagnosticsInput, logs: Option<&Path>) -> io::Result<Vec<u8>> {
     let mut zip = ZipWriter::new();
     zip.add("summary.txt", input.summary.as_bytes())?;
-    zip.add("zedis.toml", input.app_config.as_bytes())?;
+    zip.add("tinybadis.toml", input.app_config.as_bytes())?;
     zip.add("redis-servers.toml", input.servers_config.as_bytes())?;
     if let Some(logs) = logs {
         for (name, bytes) in collect_logs(logs) {
@@ -112,7 +113,7 @@ fn collect_logs(dir: &Path) -> Vec<(String, Vec<u8>)> {
         .collect();
     // `zedis.log.YYYY-MM-DD` sorts chronologically by name.
     names.sort();
-    let mut rolling: Vec<&String> = names.iter().filter(|n| n.starts_with("zedis.log")).collect();
+    let mut rolling: Vec<&String> = names.iter().filter(|n| n.starts_with("tinybadis.log")).collect();
     rolling.reverse();
     let crashes = names.iter().filter(|n| n.starts_with(CRASH_REPORT_PREFIX));
     rolling
@@ -146,11 +147,11 @@ mod tests {
 
     #[test]
     fn bundle_holds_summary_configs_latest_logs_and_crash_reports() {
-        let dir = std::env::temp_dir().join(format!("zedis-diag-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tinybadis-diag-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("scratch");
         for day in ["2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22"] {
-            fs::write(dir.join(format!("zedis.log.{day}")), format!("log {day}")).expect("log");
+            fs::write(dir.join(format!("tinybadis.log.{day}")), format!("log {day}")).expect("log");
         }
         fs::write(dir.join("crash-1.log"), "message: boom").expect("crash");
         fs::write(dir.join("crash.pending"), "crash-1.log").expect("marker");
@@ -166,18 +167,18 @@ mod tests {
         let text = String::from_utf8_lossy(&archive);
         for expected in [
             "summary.txt",
-            "zedis.toml",
+            "tinybadis.toml",
             "redis-servers.toml",
-            "logs/zedis.log.2026-08-22",
-            "logs/zedis.log.2026-08-21",
-            "logs/zedis.log.2026-08-20",
+            "logs/tinybadis.log.2026-08-22",
+            "logs/tinybadis.log.2026-08-21",
+            "logs/tinybadis.log.2026-08-20",
             "logs/crash-1.log",
         ] {
             assert!(text.contains(expected), "missing {expected}");
         }
         for excluded in [
-            "zedis.log.2026-08-19",
-            "zedis.log.2026-08-18",
+            "tinybadis.log.2026-08-19",
+            "tinybadis.log.2026-08-18",
             "crash.pending",
             "unrelated.txt",
         ] {
@@ -188,7 +189,7 @@ mod tests {
 
     #[test]
     fn oversized_logs_keep_only_their_tail() {
-        let dir = std::env::temp_dir().join(format!("zedis-diag-tail-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tinybadis-diag-tail-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("scratch");
         let mut big = vec![b'a'; LOG_BYTES + 10];
@@ -213,7 +214,7 @@ mod tests {
     #[test]
     fn panel_usage_summary_formats_empty_and_populated_entries() {
         let mut input = DiagnosticsInput {
-            summary: "Zedis diagnostics".into(),
+            summary: "tinybadis diagnostics".into(),
             app_config: String::new(),
             servers_config: String::new(),
         };
@@ -221,7 +222,7 @@ mod tests {
         assert!(input.summary.contains("Panel usage (local): none"));
 
         let mut populated = DiagnosticsInput {
-            summary: "Zedis diagnostics\n".into(),
+            summary: "tinybadis diagnostics\n".into(),
             app_config: String::new(),
             servers_config: String::new(),
         };

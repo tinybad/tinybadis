@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -53,7 +54,7 @@ pub(crate) const WHATS_NEW_DIALOG_NOTES_ID: &str = "whats-new-dialog-notes";
 #[cfg(not(test))]
 const WHATS_NEW_DIALOG_NOTES_ID: &str = "whats-new-dialog-notes";
 
-/// "Zedis closed unexpectedly last time": the panic message and where the full
+/// "tinybadis closed unexpectedly last time": the panic message and where the full
 /// report (with backtrace) was written, plus a one-click way to the folder so it
 /// can be attached to an issue.
 pub(crate) fn open_crash_dialog(report: &CrashReport, window: &mut Window, cx: &mut App) {

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -105,7 +106,7 @@ mod real {
     const KEY_FILE_NAME: &str = "master.key";
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
-    const KEYRING_SERVICE: &str = "com.bigtree.zedis";
+    const KEYRING_SERVICE: &str = "com.tinybad.tinybadis";
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     const KEYRING_ACCOUNT: &str = "config-master-key";
 

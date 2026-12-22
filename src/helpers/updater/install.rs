@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -153,11 +154,11 @@ pub fn relaunch() {
 /// `[package.metadata.bundle] identifier` in Cargo.toml (a test guards
 /// the pair).
 #[cfg(target_os = "macos")]
-pub(super) const BUNDLE_ID: &str = "com.bigtree.zedis";
+pub(super) const BUNDLE_ID: &str = "com.tinybad.tinybadis";
 
 /// The bundle's name, on the DMG and on disk.
 #[cfg(target_os = "macos")]
-pub(super) const BUNDLE_NAME: &str = "Zedis.app";
+pub(super) const BUNDLE_NAME: &str = "tinybadis.app";
 
 /// The bundle this process runs from — `…/Zedis.app` for the installed
 /// app, `None` under bare `cargo run`. `current_exe` reports the path
@@ -253,7 +254,7 @@ fn attach(dmg: &Path) -> Result<PathBuf> {
 
 /// The `mount-point` string out of `hdiutil attach -plist` — the one
 /// value needed, scanned without a plist parser. The volume name is ours
-/// and ASCII ("Zedis Installer"), so XML entity escapes cannot occur in
+/// and ASCII ("tinybadis Installer"), so XML entity escapes cannot occur in
 /// the value.
 #[cfg(target_os = "macos")]
 pub(super) fn mount_point_from_plist(xml: &str) -> Option<PathBuf> {

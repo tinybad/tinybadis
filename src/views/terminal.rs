@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -77,12 +78,9 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// it rather than beside it. Beside the logo's middle row it made a line of
 /// sixty-odd columns, which at the smallest window — some forty-five
 /// columns of terminal — wrapped through the drawing (#203).
-const ZEDIS_LOGO: &str = r#" __________ ____ ___ ____
-|__  / ____|  _ \_ _/ ___|
-  / /|  _| | | | | |\___ \
- / /_| |___| |_| | | ___) |
-/____|_____|____/___|____/
-ZEDIS Native Redis GUI v{VERSION}
+const TINYBADIS_LOGO: &str = r#"     ◇     tinybadis
+    ╲│╱    Redis Studio
+     ∨     v{VERSION}
 "#;
 
 pub struct ZedisTerminal {
@@ -690,13 +688,13 @@ impl Render for ZedisTerminal {
 mod tests {
     use super::execution::{BLOCKING_REJECT_MSG, first_write_line, refusal, strip_redis_cli_prefix};
     use super::transcript::{Block, LineReply, TranscriptEntry, transcript_entries_for};
-    use super::{ReplyFormat, TerminalReply, VERSION, ZEDIS_LOGO};
+    use super::{ReplyFormat, TerminalReply, VERSION, TINYBADIS_LOGO};
 
     /// The banner fits the terminal of the smallest window, about forty-five
     /// columns: a wider line wraps through the logo (#203).
     #[test]
     fn the_banner_fits_the_narrowest_terminal() {
-        let banner = ZEDIS_LOGO.replace("{VERSION}", VERSION);
+        let banner = TINYBADIS_LOGO.replace("{VERSION}", VERSION);
         for line in banner.lines() {
             assert!(line.chars().count() <= 40, "{} columns: {line:?}", line.chars().count());
         }

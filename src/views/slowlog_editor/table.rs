@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -252,7 +253,7 @@ pub(super) fn build_table(
     // from, which at the old widths showed 16 characters of it:
     //   timestamp: "2026-07-14 22:31:05" — 19 mono chars
     //   client:    "192.168.1.10:53166" — sized for the address only. The
-    //              client *name* is appended after it ("… (zedis:v0.5.5)") and
+    //              client *name* is appended after it ("… (tinybadis:v0.5.5)") and
     //              is allowed to ellipsize: it repeats across every row of the
     //              same client, whereas the address is what tells them apart.
     // Duration and the event column are as wide as their *headers* need

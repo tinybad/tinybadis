@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 use std::collections::BTreeSet;
 use vergen::{Build, Emitter};
 use vergen_git2::Git2;
@@ -196,11 +197,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::var("CARGO_CFG_TARGET_OS").ok().as_deref() == Some("windows") {
         let mut res = winres::WindowsResource::new();
 
-        res.set_icon("icons/zedis.ico");
+        res.set_icon("icons/tinybadis.ico");
+        println!("cargo:rerun-if-changed=icons/tinybadis.ico");
+        res.set("ProductName", "tinybadis")
+            .set("InternalName", "tinybadis")
+            .set("FileDescription", "tinybadis Redis Studio");
+        if cfg!(not(windows)) && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
+            res.set_windres_path("x86_64-w64-mingw32-windres")
+                .set_ar_path("x86_64-w64-mingw32-ar");
+        }
 
         if let Err(e) = res.compile() {
             eprintln!("Failed to compile Windows resources: {}", e);
             std::process::exit(1);
+        }
+        // GNU ld may discard a resource-only archive without referenced symbols.
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
+            println!(
+                "cargo:rustc-link-arg-bin=tinybadis={}/resource.o",
+                std::env::var("OUT_DIR")?
+            );
         }
     }
     Ok(())

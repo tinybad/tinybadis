@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -229,6 +230,12 @@ impl ZedisServerState {
     /// It handles pagination via cursors and recursive calls to fetch more data
     /// if the result set is too small.
     pub(crate) fn scan_keys(&mut self, server_id: SharedString, keyword: SharedString, cx: &mut Context<Self>) {
+        // A sparse filter must not silently walk the entire keyspace.
+        let policy = crate::connection::budget::policy(&server_id);
+        self.scan_limited(server_id, keyword, policy.page_rounds(), cx);
+    }
+
+    fn scan_limited(&mut self, server_id: SharedString, keyword: SharedString, rounds: usize, cx: &mut Context<Self>) {
         let at = self.at();
         // Guard clause: ignore if the context has changed (e.g., switched server)
         if self.server_id != server_id || self.scan.keyword != keyword {
@@ -342,7 +349,7 @@ impl ZedisServerState {
                 // Load more, the tree's loading pill) sees the round's end in
                 // the same frame; and `KeyScanFinished` goes out after the
                 // last page is merged, so its handlers read the final key set.
-                let more = this.scan.cursors.is_some() && this.scan.scanned_len() < max;
+                let more = rounds > 1 && this.scan.cursors.is_some() && this.scan.scanned_len() < max;
                 if !more {
                     this.scan.scanning = false;
                 }
@@ -357,7 +364,7 @@ impl ZedisServerState {
                     this.select_key(processing_keyword.clone(), cx);
                 }
                 if more {
-                    this.scan_keys(processing_server, processing_keyword, cx);
+                    this.scan_limited(processing_server, processing_keyword, rounds - 1, cx);
                     return cx.notify();
                 }
                 cx.notify();
@@ -832,6 +839,9 @@ impl ZedisServerState {
         let with_ttl = self.show_key_tree_ttl();
         // Stop this batch once accumulated matches reach ~80% of key_scan_count.
         let threshold = key_scan_count as usize * SCAN_PREFIX_FILL_PERCENT / 100;
+        let max_pages = crate::connection::budget::policy(&server_id)
+            .page_rounds()
+            .min(SCAN_PREFIX_MAX_PAGES);
         let task_at = self.at();
         let type_arg = self.scan.type_filter.and_then(|t| t.scan_type_name());
         // A folder opened under a regex keyword lists what the tree is
@@ -872,7 +882,7 @@ impl ZedisServerState {
                 if let Ok((keys, new_cursor, done, elapsed)) = result {
                     this.scan.adaptive_count.record_round(elapsed);
                     let batch_loaded = loaded + keys.len();
-                    let will_continue = !done && batch_loaded < threshold && iteration + 1 < SCAN_PREFIX_MAX_PAGES;
+                    let will_continue = !done && batch_loaded < threshold && iteration + 1 < max_pages;
                     debug!(
                         prefix = prefix.as_str(),
                         count = keys.len(),

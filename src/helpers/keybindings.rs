@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -139,11 +140,11 @@ fn keystroke_is_valid(keystroke: &str) -> bool {
 /// out, so a user edits in place instead of guessing names.
 pub fn keybindings_template() -> String {
     let mut out = String::from(
-        "# Zedis keyboard shortcuts.\n\
+        "# tinybadis keyboard shortcuts.\n\
          #\n\
          # One line per shortcut: id = \"keystroke\". Uncomment a line and change\n\
          # the keystroke; delete it (or comment it out) to restore the default.\n\
-         # Restart Zedis to apply.\n\
+         # Restart tinybadis to apply.\n\
          #\n\
          # Keystroke syntax: modifiers joined with `-`, then the key:\n\
          #   secondary  = Cmd on macOS, Ctrl on Linux / Windows\n\

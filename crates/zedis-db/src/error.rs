@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -54,7 +55,7 @@ pub enum Error {
     /// The file carries a schema version this build doesn't know — it was
     /// written by a newer Zedis. Refusing is the safe move: a downgrade that
     /// "migrated" forward would corrupt what the newer version wrote.
-    #[snafu(display("local database schema v{found} is newer than this Zedis supports (v{supported})"))]
+    #[snafu(display("local database schema v{found} is newer than this tinybadis supports (v{supported})"))]
     SchemaTooNew { found: u32, supported: u32 },
 }
 

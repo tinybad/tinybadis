@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -114,6 +115,8 @@ impl PatternOpsForm {
                 this.preview_count(cx);
             } else if let InputEvent::Change = event {
                 this.impact = None;
+                this._count_task = None;
+                this.counting = false;
                 cx.notify();
             }
         });
@@ -204,6 +207,19 @@ impl PatternOpsForm {
                         locale = &locale
                     ));
                 }
+                let ttl = if self.mode == PatternOpMode::SetTtl {
+                    ttl_secs_range(self.ttl.read(cx).value().as_ref(), self.jitter)
+                } else {
+                    None
+                };
+                text.push_str(" · ");
+                text.push_str(&crate::lab::plan(
+                    impact.keys,
+                    impact.complete,
+                    impact.estimated_bytes(),
+                    ttl,
+                    locale.starts_with("zh"),
+                ));
                 text
             }
         };

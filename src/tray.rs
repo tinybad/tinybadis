@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -265,7 +266,7 @@ pub fn init_tray(cx: &mut App) {
 
     let tray = TrayIconBuilder::new()
         .with_menu(Box::new(menu))
-        .with_tooltip("Zedis")
+        .with_tooltip("tinybadis")
         .with_icon(icon)
         .build();
 

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,7 +38,7 @@ use tracing::info;
 pub(super) fn app_state_path() -> Result<PathBuf> {
     // Same file name in both environments — a development run is isolated by its
     // own config *directory* (`<config_dir>/dev`), not by a `-dev` file suffix.
-    let path = get_or_create_config_dir()?.join("zedis.toml");
+    let path = get_or_create_config_dir()?.join("tinybadis.toml");
     if path.exists() {
         return Ok(path);
     }
@@ -51,7 +52,7 @@ pub(super) fn app_state_path() -> Result<PathBuf> {
 /// create — an absent entry reads as "first run".
 #[cfg(target_family = "wasm")]
 pub(super) fn app_state_path() -> Result<PathBuf> {
-    Ok(browser_store_path("zedis.toml"))
+    Ok(browser_store_path("tinybadis.toml"))
 }
 
 #[cfg(not(test))]

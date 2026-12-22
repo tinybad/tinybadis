@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,7 +30,7 @@ mod tests {
     fn client_name_matches_app_version() {
         assert_eq!(
             zedis_connection::client_name(),
-            format!("zedis:v{}", env!("CARGO_PKG_VERSION")),
+            format!("tinybadis:v{}", env!("CARGO_PKG_VERSION")),
             "zedis-connection must inherit `version` from [workspace.package]"
         );
     }

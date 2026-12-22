@@ -1,3 +1,4 @@
+# Modified by tinybadis contributors. See NOTICE.
 [package]
 name = "zedis-gui"
 version.workspace = true
@@ -33,7 +34,7 @@ name = "zedis_gui"
 path = "src/lib.rs"
 
 [[bin]]
-name = "zedis"
+name = "tinybadis"
 path = "src/main.rs"
 
 [workspace]
@@ -43,7 +44,7 @@ members = ["crates/*", "zedis-bridge", "zedis-cmd-builder", "zedis-web"]
 # where its `rust-toolchain.toml` selects the nightly its wasm target needs.
 default-members = ["."]
 # Patched copies of dependencies ([patch.crates-io] below), not ours to lint.
-exclude = ["patches/accesskit_macos"]
+exclude = ["patches/accesskit_macos", "patches/gpui_renderer_d3d11"]
 
 # accesskit_macos 0.26.3 with AccessKit's fix (#835, released in 0.27.2):
 # `gpui-fast-macos 0.1.24` has moved to `accesskit 0.25.2` / `accesskit_macos 0.27.3`,
@@ -52,6 +53,7 @@ exclude = ["patches/accesskit_macos"]
 # Remove this patch once `gpui_platform_macos` also uses 0.27.2 or later; see
 # patches/README.md.
 [patch.crates-io]
+gpui_renderer_d3d11 = { path = "patches/gpui_renderer_d3d11" }
 accesskit_macos = { path = "patches/accesskit_macos" }
 
 # Single source of truth for the app version. `zedis-connection` builds the
@@ -73,6 +75,7 @@ documentation = "https://github.com/vicanso/zedis"
 rust-version = "1.100.0"
 
 [dependencies]
+rmp-serde = { workspace = true }
 ahash = { workspace = true }
 anyhow = "1.0.105"
 arc-swap = { workspace = true }
@@ -231,7 +234,7 @@ rust-embed = { version = "8.12.0", default-features = false, features = [
 # 1.1.0 forwards `test-support` to whichever engine feature (`gpui-pre` or
 # `gpui-fast`) is active, so Fast tests never drag official `gpui` in.
 gpui-kit = { workspace = true, features = ["test-support"] }
-rmp-serde = { workspace = true }
+
 
 [features]
 default = ["gpui-pre"]
@@ -600,34 +603,34 @@ opt-level = "s"
 opt-level = "s"
 
 [package.metadata.bundle]
-name = "Zedis"
-identifier = "com.bigtree.zedis"
-icon = ["icons/zedis.icns"]
+name = "tinybadis"
+identifier = "com.tinybad.tinybadis"
+icon = ["icons/tinybadis.icns"]
 copyright = "Copyright © 2026 Tree xie. All rights reserved."
 category = "public.app-category.developer-tools"
 osx_minimum_system_version = "12.0"
-# redis:// / rediss:// / zedis:// links open in Zedis (CFBundleURLTypes); the app
+# redis:// / rediss:// / tinybadis:// links open in tinybadis (CFBundleURLTypes); the app
 # receives them through `on_open_urls`.
-osx_url_schemes = ["redis", "rediss", "zedis"]
+osx_url_schemes = ["redis", "rediss", "tinybadis"]
 short_description = "A high-performance Redis client written in Rust and GPUI."
 
 [package.metadata.winres]
-OriginalFilename = "zedis.exe"
+OriginalFilename = "tinybadis.exe"
 LegalCopyright = "Copyright © 2026 Tree xie. All rights reserved."
 
 [package.metadata.appimage]
-# cargo-appimage copies `icon` to `{bin}.png` (zedis.png) and the desktop
-# entry's Icon= field must match that basename — see assets/zedis.desktop.
-assets = ["assets/zedis.desktop", "assets/icon.png", "icons/zedis-icon.svg"]
+# cargo-appimage copies `icon` to `{bin}.png` (tinybadis.png) and the desktop
+# entry's Icon= field must match that basename — see assets/tinybadis.desktop.
+assets = ["assets/tinybadis.desktop", "assets/icon.png", "icons/tinybadis.svg"]
 icon = "assets/icon.png"
-desktop_entry = "assets/zedis.desktop"
+desktop_entry = "assets/tinybadis.desktop"
 
 # ── Linux native packages (built in publish.yml with `--no-build` right
 # after the release binary; cargo-deb 3.x / cargo-generate-rpm 0.21+) ──
 # Both install the same asset set as the AppImage: binary, desktop entry
-# (Icon=zedis must match the hicolor basenames below), PNG + scalable icon.
+# (Icon=tinybadis must match the hicolor basenames below), PNG + scalable icon.
 [package.metadata.deb]
-name = "zedis"
+name = "tinybadis"
 license-file = ["LICENSE", "0"]
 section = "database"
 priority = "optional"
@@ -640,20 +643,20 @@ extended-description = """A native, GPU-accelerated Redis GUI client built in Ru
 typed value viewers, live observability panels, cluster tooling, TLS/SSH \
 connections, and eight interface languages."""
 assets = [
-    ["target/release/zedis", "usr/bin/", "755"],
-    ["assets/zedis.desktop", "usr/share/applications/zedis.desktop", "644"],
-    ["assets/icon.png", "usr/share/icons/hicolor/512x512/apps/zedis.png", "644"],
-    ["icons/zedis-icon.svg", "usr/share/icons/hicolor/scalable/apps/zedis.svg", "644"],
+    ["target/release/tinybadis", "usr/bin/", "755"],
+    ["assets/tinybadis.desktop", "usr/share/applications/tinybadis.desktop", "644"],
+    ["assets/icon.png", "usr/share/icons/hicolor/512x512/apps/tinybadis.png", "644"],
+    ["icons/tinybadis.svg", "usr/share/icons/hicolor/scalable/apps/tinybadis.svg", "644"],
 ]
 
 [package.metadata.generate-rpm]
-name = "zedis"
+name = "tinybadis"
 # auto-req falls back to an ldd-based scan on the Ubuntu builders (no
 # /usr/lib/rpm/find-requires there), emitting soname requires that
 # Fedora/openSUSE resolve natively.
 assets = [
-    { source = "target/release/zedis", dest = "/usr/bin/zedis", mode = "755" },
-    { source = "assets/zedis.desktop", dest = "/usr/share/applications/zedis.desktop", mode = "644" },
-    { source = "assets/icon.png", dest = "/usr/share/icons/hicolor/512x512/apps/zedis.png", mode = "644" },
-    { source = "icons/zedis-icon.svg", dest = "/usr/share/icons/hicolor/scalable/apps/zedis.svg", mode = "644" },
+    { source = "target/release/tinybadis", dest = "/usr/bin/tinybadis", mode = "755" },
+    { source = "assets/tinybadis.desktop", dest = "/usr/share/applications/tinybadis.desktop", mode = "644" },
+    { source = "assets/icon.png", dest = "/usr/share/icons/hicolor/512x512/apps/tinybadis.png", mode = "644" },
+    { source = "icons/tinybadis.svg", dest = "/usr/share/icons/hicolor/scalable/apps/tinybadis.svg", mode = "644" },
 ]

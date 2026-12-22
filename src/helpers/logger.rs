@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -49,7 +50,7 @@ fn prune_old_logs(dir: &Path) {
         let is_log = path
             .file_name()
             .and_then(|n| n.to_str())
-            .is_some_and(|n| n.starts_with("zedis.log") || n.starts_with(CRASH_REPORT_PREFIX));
+            .is_some_and(|n| n.starts_with("tinybadis.log") || n.starts_with(CRASH_REPORT_PREFIX));
         if !is_log {
             continue;
         }
@@ -85,7 +86,7 @@ pub fn init_logger() -> Result<Option<WorkerGuard>, Box<dyn std::error::Error>> 
     let (file_layer, guard) = match logs_dir() {
         Some(logs_dir) => {
             prune_old_logs(&logs_dir);
-            let appender = tracing_appender::rolling::daily(&logs_dir, "zedis.log");
+            let appender = tracing_appender::rolling::daily(&logs_dir, "tinybadis.log");
             let (non_blocking, guard) = tracing_appender::non_blocking(appender);
             let layer = tracing_subscriber::fmt::layer()
                 .with_writer(non_blocking)

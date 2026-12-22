@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,7 +33,7 @@ pub fn export_local_data_json() -> Result<(String, Vec<u8>)> {
     let now = ZonedDateTime::now();
     let backup = export_local_data(env!("CARGO_PKG_VERSION"), now.timestamp().as_second())?;
     let json = serde_json::to_vec_pretty(&backup)?;
-    let name = format!("zedis-local-data-{}.json", now.strftime("%Y%m%d-%H%M%S"));
+    let name = format!("tinybadis-local-data-{}.json", now.strftime("%Y%m%d-%H%M%S"));
     Ok((name, json))
 }
 

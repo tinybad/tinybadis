@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -51,7 +52,7 @@ pub async fn client_list(at: &ServerDb) -> Result<Vec<(RedisServer, String)>> {
 /// connections: `zedis:v…` ([`crate::client_name`]), or the bare `zedis` of
 /// a build from before the version was added.
 pub fn is_zedis_client_name(name: &str) -> bool {
-    name == "zedis" || name.starts_with("zedis:")
+    name == "tinybadis" || name.starts_with("tinybadis:")
 }
 
 /// The addresses of the clients in one node's `CLIENT LIST` reply that
@@ -268,8 +269,8 @@ mod tests {
     #[test]
     fn our_connections_are_found_by_their_name_in_a_client_listing() {
         let listing = concat!(
-            "id=3 addr=127.0.0.1:51166 laddr=127.0.0.1:6379 fd=8 name=zedis:v0.15.0 age=10 idle=0 cmd=info\n",
-            "id=4 addr=127.0.0.1:51170 laddr=127.0.0.1:6379 fd=9 name=zedis age=8 idle=1 cmd=scan\n",
+            "id=3 addr=127.0.0.1:51166 laddr=127.0.0.1:6379 fd=8 name=tinybadis:v0.15.0 age=10 idle=0 cmd=info\n",
+            "id=4 addr=127.0.0.1:51170 laddr=127.0.0.1:6379 fd=9 name=tinybadis age=8 idle=1 cmd=scan\n",
             "id=5 addr=[::1]:51180 laddr=[::1]:6379 fd=10 name= age=7 idle=2 cmd=get\n",
             "id=6 addr=10.0.0.9:40000 laddr=10.0.0.1:6379 fd=11 name=my-zedis-app age=5 idle=0 cmd=set\n",
             "id=7 addr=10.0.0.9:40001 fd=12 age=5 idle=0 cmd=set\n",

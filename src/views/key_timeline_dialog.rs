@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -211,6 +212,7 @@ pub struct ZedisKeyTimelineDialog {
     key: SharedString,
     snapshots: VecDeque<KeyTimelineSnapshot>,
     selected_id: Option<usize>,
+    lab: std::cell::RefCell<Option<(usize, String)>>,
     next_id: usize,
     paused: bool,
     push_connected: bool,
@@ -358,6 +360,7 @@ impl ZedisKeyTimelineDialog {
             key,
             snapshots,
             selected_id,
+            lab: Default::default(),
             next_id,
             paused: false,
             push_connected: false,
@@ -597,6 +600,7 @@ impl ZedisKeyTimelineDialog {
 
     pub fn clear_snapshots(&mut self) {
         self.snapshots.clear();
+        *self.lab.borrow_mut() = None;
         self.selected_id = None;
         self.next_id = 1;
         self.diff_pair_ids = None;
@@ -891,6 +895,27 @@ impl ZedisKeyTimelineDialog {
             ),
         };
 
+        let analysis = if curr.exists {
+            let mut cached = self.lab.borrow_mut();
+            if !cached.as_ref().is_some_and(|(id, _)| *id == curr.id) {
+                *cached = Some((
+                    curr.id,
+                    crate::lab::snapshot(&curr.snapshot_text, prev_opt.map(|prev| prev.snapshot_text.as_str())),
+                ));
+            }
+            cached.as_ref().map(|(_, s)| {
+                format!(
+                    "{} · {s}",
+                    if cx.global::<ZedisGlobalStore>().read(cx).locale().starts_with("zh") {
+                        "预览文本实验"
+                    } else {
+                        "Preview lab"
+                    }
+                )
+            })
+        } else {
+            None
+        };
         let is_raw = curr.exists && (self.show_raw || prev_opt.is_none());
         let mut uses_own_scroll = is_raw;
         let content_el = if !curr.exists {
@@ -997,6 +1022,9 @@ impl ZedisKeyTimelineDialog {
                             .text_ellipsis(),
                     ),
             )
+            .when_some(analysis, |pane, summary| {
+                pane.child(div().text_xs().px_2().child(summary))
+            })
             .child({
                 let frame = v_flex()
                     .flex_1()

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -120,7 +121,7 @@ pub(super) fn asset_identity(name: &str) -> Option<(&'static str, String, String
 /// `zedis-<os>-<arch>.<kind>` found no macOS or AppImage build at all, so the
 /// nightly never offered an in-app install there.
 pub(super) fn file_identity(name: &str) -> Option<(&'static str, &str, &'static str)> {
-    if let Some(arch) = name.strip_prefix("Zedis-").and_then(|rest| rest.strip_suffix(".dmg")) {
+    if let Some(arch) = name.strip_prefix("tinybadis-").and_then(|rest| rest.strip_suffix(".dmg")) {
         return Some(("macos", arch, "dmg"));
     }
     let rest = name.strip_prefix("zedis-")?;

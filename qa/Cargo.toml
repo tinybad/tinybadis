@@ -1,0 +1,13 @@
+[workspace]
+[package]
+name = "tinybadis-checks"
+edition = "2024"
+version = "0.1.0"
+publish = false
+[lib]
+path = "checks.rs"
+[dev-dependencies]
+serde_json = {version="1",features=["preserve_order"]}
+rmp-serde = "1"
+snap = "1"
+smol = "2"

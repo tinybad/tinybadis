@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -97,7 +98,7 @@ fn decrypt_private_key_pem(pem: Vec<u8>, passphrase: &str) -> Result<Vec<u8>> {
     if text.contains("Proc-Type: 4,ENCRYPTED") {
         return Err(Error::Invalid {
             message: "the client key uses the legacy OpenSSL encryption; convert it with \
-                      `openssl pkcs8 -topk8 -in key.pem -out key.pk8` (PKCS#8, which Zedis decrypts)"
+                      `openssl pkcs8 -topk8 -in key.pem -out key.pk8` (PKCS#8, which tinybadis decrypts)"
                 .to_string(),
         });
     }

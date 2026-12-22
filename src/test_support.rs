@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -65,7 +66,7 @@ pub(crate) fn reload_persisted_app_state(cx: &mut TestAppContext) -> ZedisAppSta
         cx.global::<ZedisGlobalStore>()
             .read(cx)
             .reload_persisted_for_test()
-            .expect("reload isolated test zedis.toml")
+            .expect("reload isolated test tinybadis.toml")
     })
 }
 

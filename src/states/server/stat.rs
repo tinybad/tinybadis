@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -172,6 +173,7 @@ impl MetricsCache {
     pub fn remove_server(&self, server_id: &str) {
         let mut data = self.data.write();
         data.remove(server_id);
+        crate::insights::clear(server_id);
     }
     /// Drop cached histories whose server id is not currently present in any open tab.
     pub fn retain_servers(&self, active_server_ids: &HashSet<String>) {
@@ -1037,12 +1039,22 @@ impl ZedisServerState {
                         )
                     })
                     .collect();
+                let node_load: Vec<_> = servers
+                    .iter()
+                    .zip(&infos)
+                    .map(|(srv, info)| crate::insights::Node {
+                        name: format!("{}:{}", srv.host, srv.port),
+                        ops: info.metrics.instantaneous_ops_per_sec,
+                        used: info.metrics.used_memory,
+                        limit: info.meta.maxmemory,
+                    })
+                    .collect();
                 let mut info = aggregate_redis_info(infos);
                 info.persistence_nodes = persistence_nodes;
                 info.node_zones = node_zones;
                 info.metrics.timestamp_ms = unix_ts_millis();
                 info.metrics.latency_ms = latency.as_millis() as u64;
-                Ok((info, has_info, slow_logs, probed_slowlog_threshold, dbsize))
+                Ok((info, has_info, slow_logs, probed_slowlog_threshold, dbsize, node_load))
             },
             move |this, result, cx| {
                 this.link.heartbeat_in_flight = false;
@@ -1055,7 +1067,7 @@ impl ZedisServerState {
                     return;
                 }
                 match result {
-                    Ok((info, has_info, slow_logs, probed_slowlog_threshold, dbsize)) => {
+                    Ok((info, has_info, slow_logs, probed_slowlog_threshold, dbsize, node_load)) => {
                         let loading = info.metrics.loading;
                         // Sentinel: the node we resolved as master now reports
                         // itself a replica — a failover happened underneath us.
@@ -1073,6 +1085,7 @@ impl ZedisServerState {
                             }
                         }
                         if has_info {
+                            crate::insights::nodes(&server_id_clone, node_load);
                             METRICS_CACHE.add_metrics(&server_id_clone, info.metrics);
                             maybe_persist_metrics(&server_id_clone, info.metrics, cx);
                         }

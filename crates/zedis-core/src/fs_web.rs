@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -117,7 +118,7 @@ pub fn browser_store_path(name: &str) -> PathBuf {
 /// shared with whatever else the same host serves.
 fn browser_store_key(path: &Path) -> Option<String> {
     let name = path.strip_prefix(BROWSER_STORE_DIR).ok()?.to_str()?;
-    (!name.is_empty()).then(|| format!("zedis:{name}"))
+    (!name.is_empty()).then(|| format!("tinybadis:{name}"))
 }
 
 fn storage_error(what: &str) -> std::io::Error {
@@ -255,15 +256,15 @@ mod tests {
     #[test]
     fn only_a_browser_store_path_has_a_key() {
         assert_eq!(
-            browser_store_key(&browser_store_path("zedis.toml")).as_deref(),
-            Some("zedis:zedis.toml")
+            browser_store_key(&browser_store_path("tinybadis.toml")).as_deref(),
+            Some("tinybadis:tinybadis.toml")
         );
         assert_eq!(
-            browser_store_key(Path::new("/zedis.toml")),
+            browser_store_key(Path::new("/tinybadis.toml")),
             None,
             "a real path stays unwritable"
         );
-        assert_eq!(browser_store_key(Path::new("/etc/localStorage/zedis.toml")), None);
+        assert_eq!(browser_store_key(Path::new("/etc/localStorage/tinybadis.toml")), None);
         assert_eq!(
             browser_store_key(Path::new(BROWSER_STORE_DIR)),
             None,
@@ -273,12 +274,12 @@ mod tests {
 
     #[test]
     fn a_write_is_refused_rather_than_silently_dropped() {
-        let path = Path::new("/zedis.toml");
+        let path = Path::new("/tinybadis.toml");
         // The distinction matters: a save that returns `Ok` here would look
         // like it worked and lose the user's servers.
         let err = write_file_atomic(path, b"x").expect_err("must refuse");
         assert_eq!(err.kind(), std::io::ErrorKind::Unsupported);
-        assert!(err.to_string().contains("zedis.toml"), "the error names the file");
+        assert!(err.to_string().contains("tinybadis.toml"), "the error names the file");
     }
 
     #[test]
@@ -293,8 +294,8 @@ mod tests {
     fn the_two_pure_helpers_behave_as_they_do_on_the_desktop() {
         assert_eq!(resolve_path("relative/x.json"), "relative/x.json");
         assert_eq!(
-            backup_path(Path::new("/cfg/zedis.toml")),
-            PathBuf::from("/cfg/zedis.toml.bak")
+            backup_path(Path::new("/cfg/tinybadis.toml")),
+            PathBuf::from("/cfg/tinybadis.toml.bak")
         );
     }
 

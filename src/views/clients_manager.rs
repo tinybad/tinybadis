@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -338,9 +339,13 @@ impl ZedisClientsManager {
         self._fetch_task = Some(cx.spawn(async move |handle, cx| {
             let task = cx.background_spawn(async move {
                 let mut all_rows = Vec::new();
-                for (node, raw) in client_list(&ServerDb::new(server_id, db)).await? {
+                let mut sample = crate::insights::Clients::default();
+                for (node, raw) in client_list(&ServerDb::new(&server_id, db)).await? {
+                    sample.ingest(&format!("{}:{}", node.host, node.port), &raw);
                     all_rows.extend(parse_client_list(&raw, &node));
                 }
+                sample.at = crate::insights::now();
+                crate::insights::clients(&server_id, sample);
                 all_rows.sort_by_key(|b| std::cmp::Reverse(b.age));
                 Ok::<Vec<ClientRow>, Error>(all_rows)
             });
@@ -1068,7 +1073,7 @@ mod tests {
         let first = &rows[0];
         assert_eq!(
             (first.id.as_ref(), first.user.as_ref(), first.lib.as_ref()),
-            ("7", "app", "zedis 0.8.3")
+            ("7", "app", "tinybadis 0.8.3")
         );
         assert_eq!((first.qbuf, first.omem, first.tot_mem), (26, 2_048_000, 2_240_000));
         assert_eq!((first.age_display.as_ref(), first.idle_display.as_ref()), ("2m", "3s"));
@@ -1214,7 +1219,7 @@ mod tests {
             let view = cx.new(|cx| ZedisClientsManager::new(server_state.clone(), window, cx));
             view.update(cx, |this, cx| {
                 let rows = parse_client_list(
-                    "id=1 addr=10.0.0.9:50001 age=10 idle=0 flags=N db=0 name=zedis:v0.25.0 cmd=scan\n",
+                    "id=1 addr=10.0.0.9:50001 age=10 idle=0 flags=N db=0 name=tinybadis:v0.25.0 cmd=scan\n",
                     &RedisServer::default(),
                 );
                 this.apply_fetched_rows(rows, cx);

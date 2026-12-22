@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,7 +24,7 @@
 
 use crate::env::is_development;
 use directories::{ProjectDirs, UserDirs};
-use home::home_dir;
+
 use path_absolutize::Absolutize;
 use std::{
     env, fs,
@@ -34,7 +35,7 @@ use std::{
 };
 
 /// Process-wide config-dir override, set at most once. Unit tests set it via
-/// [`override_config_dir`]; external runs (CI smoke) set `ZEDIS_CONFIG_DIR`.
+/// [`override_config_dir`]; external runs (CI smoke) set `TINYBADIS_CONFIG_DIR`.
 static CONFIG_DIR_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
 
 /// Redirect the config directory for this process (first call wins). Test-only
@@ -46,17 +47,17 @@ pub fn override_config_dir(path: PathBuf) {
 }
 
 /// The active config-dir override, if any — set in-process via
-/// [`override_config_dir`] or externally via `ZEDIS_CONFIG_DIR`. `Some` means
+/// [`override_config_dir`] or externally via `TINYBADIS_CONFIG_DIR`. `Some` means
 /// the config dir is isolated (unit tests / CI smoke runs), which callers can
 /// use to keep machine-local side effects (e.g. the encryption master key)
 /// beside that isolated config rather than in a shared store like the OS
-/// keychain. Prefer this over reading `ZEDIS_CONFIG_DIR` directly so both
+/// keychain. Prefer this over reading `TINYBADIS_CONFIG_DIR` directly so both
 /// override mechanisms stay covered by one source of truth.
 pub fn config_dir_override() -> Option<PathBuf> {
     if let Some(dir) = CONFIG_DIR_OVERRIDE.get() {
         return Some(dir.clone());
     }
-    match env::var("ZEDIS_CONFIG_DIR") {
+    match env::var("TINYBADIS_CONFIG_DIR") {
         Ok(dir) if !dir.trim().is_empty() => Some(PathBuf::from(dir)),
         _ => None,
     }
@@ -177,7 +178,7 @@ pub fn get_download_dir() -> Option<PathBuf> {
 /// If an old `~/.zedis` directory exists, its contents are copied to the new
 /// location and the old directory is removed.
 pub fn get_or_create_config_dir() -> Result<PathBuf> {
-    // Isolation override for CI smoke runs (`ZEDIS_CONFIG_DIR=…`) and unit
+    // Isolation override for CI smoke runs (`TINYBADIS_CONFIG_DIR=…`) and unit
     // tests (`override_config_dir`) — anything exercising state persistence
     // must never touch the real user profile. Skips the `~/.zedis` migration.
     if let Some(dir) = config_dir_override() {
@@ -187,7 +188,7 @@ pub fn get_or_create_config_dir() -> Result<PathBuf> {
         return Ok(dir);
     }
     // Get platform-specific configuration directory
-    let Some(project_dirs) = ProjectDirs::from("com", "bigtree", "zedis") else {
+    let Some(project_dirs) = ProjectDirs::from("com", "tinybad", "tinybadis") else {
         return Err(std::io::Error::other("project directories not found".to_string()));
     };
 
@@ -196,21 +197,6 @@ pub fn get_or_create_config_dir() -> Result<PathBuf> {
     // Create config directory if it doesn't exist
     if !config_dir.exists() {
         fs::create_dir_all(config_dir)?;
-    }
-
-    // Handle migration from old ~/.zedis location
-    let Some(home) = home_dir() else {
-        // If home directory cannot be determined, just return the config dir
-        return Ok(config_dir.to_path_buf());
-    };
-
-    let old_config_path = home.join(".zedis");
-    if old_config_path.exists() {
-        // Attempt to copy files from old location (ignore errors)
-        let _ = copy_dir_recursive(&old_config_path, config_dir);
-
-        // Clean up old directory (ignore errors)
-        let _ = fs::remove_dir_all(&old_config_path);
     }
 
     if is_development() {
@@ -239,7 +225,7 @@ fn dev_config_dir(config_dir: &Path) -> Result<PathBuf> {
     // First run on the new layout — carry the old dev session over instead of
     // resetting it. Best-effort throughout: a failure just leaves that file out.
     // Legacy per-file variants move in under their production names.
-    for (legacy, name) in [("zedis-dev.toml", "zedis.toml"), ("zedis-dev.redb", "zedis.redb")] {
+    for (legacy, name) in [("zedis-dev.toml", "tinybadis.toml"), ("zedis-dev.redb", "tinybadis.redb")] {
         let from = config_dir.join(legacy);
         if from.exists() {
             let _ = fs::rename(&from, dev_dir.join(name));

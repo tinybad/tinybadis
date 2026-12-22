@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -1781,7 +1782,7 @@ mod tests {
         state.update(cx, |state, cx| {
             state.link.manually_offline = true;
             state.link.last_offline_notice = unix_ts();
-            let pattern = SharedString::from("^zedis:fn:session");
+            let pattern = SharedString::from("^tinybadis:fn:session");
 
             state.scan.regex_keyword = true;
             for mode in [QueryMode::All, QueryMode::Prefix, QueryMode::Exact] {

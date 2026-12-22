@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +16,7 @@
 //! Modal-style window for export / import / server-to-server copy jobs.
 //!
 //! Supports explicit key lists and streaming `SCAN` by multi-pattern + type
-//! filter, resumable job checkpoints in `zedis-db`, conflict strategy
+//! filter, resumable job checkpoints in `tinybadis-db`, conflict strategy
 //! selection (Skip / Overwrite / Abort), dry-run conflict preview, post-copy
 //! verification with one-click jump to Compare, and best-effort live sync
 //! follow mode via keyspace notifications.
@@ -726,9 +727,9 @@ impl ZedisMigrationWindow {
                         }
                     })
                     .collect();
-                format!("zedis-{safe_name}-db{db}-{stamp}.{}", self.export_format.extension())
+                format!("tinybadis-{safe_name}-db{db}-{stamp}.{}", self.export_format.extension())
             }
-            MigrationWindowMode::Import { .. } => format!("zedis-{stamp}.zedis-dump"),
+            MigrationWindowMode::Import { .. } => format!("tinybadis-{stamp}.tinybadis-dump"),
         }
     }
 
@@ -1294,7 +1295,7 @@ mod tests {
         assert_eq!(view.read_with(cx, |view, _| view.conflict_mode.index()), 1);
 
         view.update(cx, |view, cx| {
-            view.chosen_path = Some(PathBuf::from("keys.zedis-dump"));
+            view.chosen_path = Some(PathBuf::from("keys.tinybadis-dump"));
             cx.notify();
         });
         frame(cx, handle, |window, cx| {
@@ -1384,14 +1385,14 @@ mod tests {
             id: "mig-ui-resume-form".to_string(),
             created_at: 1_700_000_000,
             updated_at: 1_700_000_010,
-            summary: "Copy migtest-a/db0 → migtest-b/db1 (zedis:fn:bulk2:*)".to_string(),
+            summary: "Copy migtest-a/db0 → migtest-b/db1 (tinybadis:fn:bulk2:*)".to_string(),
             job: MigrationCheckpointJob::Copy {
                 source_id: "migtest-a".into(),
                 source_db: 0,
                 target_id: "migtest-b".into(),
                 target_db: 1,
                 source: KeySource::Patterns {
-                    patterns: vec!["zedis:fn:bulk2:*".into()],
+                    patterns: vec!["tinybadis:fn:bulk2:*".into()],
                     types: vec!["string".into()],
                 },
                 conflict: ConflictMode::Skip,
@@ -1420,7 +1421,7 @@ mod tests {
                     view.selected_types.clone(),
                 )
             });
-            assert_eq!(pattern, "zedis:fn:bulk2:*");
+            assert_eq!(pattern, "tinybadis:fn:bulk2:*");
             assert_eq!(throttle, MigrationThrottle::Rate50);
             assert_eq!(mode, KeySourceMode::ScanPatterns);
             assert_eq!(types, vec![SharedString::from("string")]);

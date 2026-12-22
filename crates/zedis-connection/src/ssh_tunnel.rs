@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -466,7 +467,7 @@ mod tests {
         let mut auth = cmd("AUTH");
         auth.arg("secret");
         let mut setname = cmd("CLIENT");
-        setname.arg("SETNAME").arg("zedis");
+        setname.arg("SETNAME").arg("tinybadis");
         vec![(auth, true), (setname, false), (cmd("MONITOR"), true)]
     }
 

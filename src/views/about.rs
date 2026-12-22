@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,7 +24,7 @@ use gpui::{
 #[cfg(not(target_family = "wasm"))]
 use std::process::Command;
 use std::sync::Arc;
-use zedis_ui::{AboutConfig, AboutLine, AboutLink, ZedisAboutPage};
+use zedis_ui::{AboutConfig, AboutLine, ZedisAboutPage};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const GIT_SHA: &str = env!("VERGEN_GIT_SHA");
@@ -107,21 +108,17 @@ fn build_config(cx: &App) -> AboutConfig {
     let logo = Arc::new(Image::from_bytes(ImageFormat::Png, logo.to_vec()));
 
     AboutConfig {
-        name: "Zedis".into(),
+        name: "tinybadis".into(),
         logo,
         lines: vec![
-            AboutLine::sm("A modern Redis client built with GPUI"),
+            AboutLine::sm("Redis Studio · Diagnostics & capacity planning"),
             AboutLine::sm(format!("Version {VERSION}")),
             AboutLine::xs(format!("Built with Rust & {}", BuildVariant::current().renderer())),
             AboutLine::xs("Licensed under Apache License 2.0"),
             AboutLine::xs(format!("Git SHA: {GIT_SHA}")),
             AboutLine::xs(format!("© {years} Tree xie. All rights reserved.")),
         ],
-        links: vec![
-            AboutLink::new("github", "GitHub", "https://github.com/vicanso/zedis"),
-            AboutLink::new("docs", "Documentation", "https://github.com/vicanso/zedis#readme"),
-            AboutLink::new("issues", "Report Issue", "https://github.com/vicanso/zedis/issues"),
-        ],
+        links: vec![],
         copy_system_info_label: i18n_common(cx, "copy_system_info"),
         copied_label: i18n_common(cx, "copied"),
         system_info_collector: Some(Box::new(|window, _cx| collect_system_info(window))),
@@ -143,7 +140,7 @@ pub fn open_about_window(cx: &mut App) {
             ..Default::default()
         },
         // English, like the page under it.
-        |_| "About Zedis".into(),
+        |_| "About tinybadis".into(),
         cx,
         |_window, cx| cx.new(|cx| ZedisAboutPage::new(build_config(cx))),
     );

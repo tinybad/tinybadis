@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,27 +21,27 @@ use super::manifest::{GithubRelease, Manifest, assets_from_api, pick_asset};
 use super::*;
 
 /// Always-current manifest, served by GitHub from the latest non-prerelease.
-const MANIFEST_URL: &str = "https://github.com/vicanso/zedis/releases/latest/download/latest.json";
+const MANIFEST_URL: &str = "https://github.com/tinybad/tinybadis/releases/latest/download/latest.json";
 
 /// `/releases/latest` returns the most recent non-prerelease, non-draft release.
-const LATEST_RELEASE_API: &str = "https://api.github.com/repos/vicanso/zedis/releases/latest";
+const LATEST_RELEASE_API: &str = "https://api.github.com/repos/tinybad/tinybadis/releases/latest";
 
 /// Browser fallback when no manifest/asset is available.
-const RELEASES_PAGE: &str = "https://github.com/vicanso/zedis/releases/latest";
+const RELEASES_PAGE: &str = "https://github.com/tinybad/tinybadis/releases/latest";
 
 /// The mirror has no per-release page: `/releases/tag/<tag>` and
 /// `/releases/<tag>` both redirect to a repository *archive* (measured
 /// 2026-09-20 against the live mirror), so the list is what a browser can
 /// usefully be pointed at.
-const GITEE_RELEASES_PAGE: &str = "https://gitee.com/vicanso/zedis/releases";
+const GITEE_RELEASES_PAGE: &str = "https://gitee.com/tinybad/tinybadis/releases";
 
 /// The release list, newest first, for the pre-release channel: tagged
 /// pre-releases and the rolling `nightly` build both live here and never in
 /// `/releases/latest`.
-const RELEASE_LIST_API: &str = "https://api.github.com/repos/vicanso/zedis/releases?per_page=15";
+const RELEASE_LIST_API: &str = "https://api.github.com/repos/tinybad/tinybadis/releases?per_page=15";
 
 /// The same list on the mirror, which answers oldest first unless asked.
-const GITEE_RELEASE_LIST_API: &str = "https://gitee.com/api/v5/repos/vicanso/zedis/releases?per_page=15&direction=desc";
+const GITEE_RELEASE_LIST_API: &str = "https://gitee.com/api/v5/repos/tinybad/tinybadis/releases?per_page=15&direction=desc";
 
 /// How many releases' notes one prompt carries, newest first. A build
 /// further behind than this is shown the latest ten: the prompt is a dialog,
@@ -63,6 +64,10 @@ pub(super) const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// `Ok(None)` when already up to date. Blocking (`ureq`): **must** run on a
 /// background task, never the UI thread.
 pub fn fetch_latest_release(include_prerelease: bool) -> Result<Option<UpdateInfo>> {
+    // No trusted update feed is configured for this downstream build.
+    if option_env!("TINYBADIS_RELEASE_FEED") != Some("enabled") {
+        return Ok(None);
+    }
     // The pre-release channel looks at the whole list first; a listing
     // failure falls through to the stable path rather than to silence.
     if include_prerelease {
@@ -282,7 +287,7 @@ fn fetch_from_release_list() -> Result<Option<UpdateInfo>> {
         // A tagged release carries a manifest with checksums; the API's
         // asset list is the fallback for one that has none yet.
         let manifest_url = format!(
-            "https://github.com/vicanso/zedis/releases/download/{}/latest.json",
+            "https://github.com/tinybad/tinybadis/releases/download/{}/latest.json",
             release.tag_name
         );
         let asset = http_get_string(&manifest_url)

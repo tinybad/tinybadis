@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -142,7 +143,7 @@ fn get_database() -> Result<&'static Database> {
 /// (`<config_dir>/dev`), not by a `-dev` file suffix.
 #[cfg(not(target_family = "wasm"))]
 pub fn database_path() -> Result<PathBuf> {
-    Ok(get_or_create_config_dir()?.join("zedis.redb"))
+    Ok(get_or_create_config_dir()?.join("tinybadis.redb"))
 }
 
 pub fn init_database() -> Result<()> {
@@ -151,7 +152,7 @@ pub fn init_database() -> Result<()> {
     #[cfg(not(target_family = "wasm"))]
     let db_path = database_path()?;
     #[cfg(target_family = "wasm")]
-    let db_path = std::path::Path::new("zedis.redb");
+    let db_path = std::path::Path::new("tinybadis.redb");
     debug!(path = db_path.display().to_string(), "create database");
     let db = Database::create(&db_path)?;
     ensure_schema(&db)?;

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -207,7 +208,7 @@ pub(super) fn transcript_entries_for(
     vec![TranscriptEntry::Command { line, reply }]
 }
 
-/// Writes the output pane's text to `zedis-terminal-<stamp>.txt` in
+/// Writes the output pane's text to `tinybadis-terminal-<stamp>.txt` in
 /// Downloads (the config dir when there is none — App Store sandbox) and
 /// returns its path.
 #[cfg(not(target_family = "wasm"))]
@@ -216,7 +217,7 @@ fn write_output_file(text: &str) -> io::Result<PathBuf> {
         .or_else(|| get_or_create_config_dir().ok())
         .ok_or_else(|| io::Error::other("no directory to write the output to"))?;
     let path = dir.join(format!(
-        "zedis-terminal-{}.txt",
+        "tinybadis-terminal-{}.txt",
         jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S")
     ));
     write_file_atomic(&path, text.as_bytes())?;
@@ -253,7 +254,7 @@ impl ZedisTerminal {
     pub(super) fn reset_cmd_state(&mut self, cx: &mut Context<Self>) {
         self.transcript.clear();
         self.multi_queue = None;
-        self.push_entry(TranscriptEntry::Text(ZEDIS_LOGO.replace("{VERSION}", VERSION)));
+        self.push_entry(TranscriptEntry::Text(TINYBADIS_LOGO.replace("{VERSION}", VERSION)));
         // In the language of the moment; a banner already in the transcript
         // is history, and Clear writes it again.
         self.push_entry(TranscriptEntry::Text(i18n_terminal(cx, "ai_hint").to_string()));

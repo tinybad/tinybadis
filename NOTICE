@@ -1,0 +1,19 @@
+tinybadis | Windows preview
+
+This application is a modified distribution of Zedis, Copyright 2026 Tree xie
+and contributors. Upstream https://github.com/vicanso/zedis
+Revision 565ff13b8bfd952a52273e4dd40dc9fe6580d4fa, version 0.20.1.
+Licensed under the Apache License, Version 2.0. See LICENSE.
+This independent derivative does not imply endorsement by the upstream authors.
+
+Downstream modifications by tinybadis contributors include application branding,
+icons (including compatibility copies), packaging resources, UI, translations,
+configuration paths, deep links, update behavior, diagnostics, sampling,
+client aggregation, scan scheduling, previews, documentation and dependency lock.
+Original copyright and license notices remain applicable.
+
+Includes a patched gpui_renderer_d3d11 0.3.0 by the Zed contributors
+(https://github.com/zed-industries/zed, revision 531fd5df2f7fb9c6f8406f885c5254dfa5755ba9).
+The renderer, manifest and build logic were adapted to compile bundled shaders
+with D3DCompile on Windows when cross-built without precompiled shader objects.
+See patches/gpui_renderer_d3d11/LICENSE-APACHE in the source distribution.

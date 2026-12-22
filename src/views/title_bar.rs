@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -207,7 +208,7 @@ impl ZedisTitleBar {
             // it reads as a title rather than a clickable row.
             .item(
                 PopupMenuItem::element(|_window, _cx| {
-                    Label::new(concat!("Zedis v", env!("CARGO_PKG_VERSION"))).font_semibold()
+                    Label::new(concat!("tinybadis v", env!("CARGO_PKG_VERSION"))).font_semibold()
                 })
                 .disabled(true),
             )
@@ -413,11 +414,6 @@ impl ZedisTitleBar {
                 Icon::new(IconName::Info),
                 Box::new(MemuAction::About),
             )
-            .item(
-                PopupMenuItem::new("GitHub")
-                    .icon(IconName::Github)
-                    .on_click(|_, _, cx| cx.open_url("https://github.com/vicanso/zedis")),
-            )
             .separator()
     }
 
@@ -436,11 +432,6 @@ impl ZedisTitleBar {
             i18n_sidebar(cx, "proto_settings"),
             Icon::new(IconName::SwatchBook),
             Box::new(SettingsAction::Protos),
-        )
-        .item(
-            PopupMenuItem::new("GitHub")
-                .icon(IconName::Github)
-                .on_click(|_, _, cx| cx.open_url("https://github.com/vicanso/zedis")),
         )
         .separator()
     }
@@ -513,7 +504,7 @@ fn left_slot(window: &mut Window, cx: &mut App) -> Div {
             .tooltip(move |window, cx| Tooltip::new(tooltip.clone()).build(window, cx))
             .child(img(mark).flex_none().size(px(18.)))
             .child(
-                Label::new("ZEDIS")
+                Label::new("tinybadis")
                     .text_sm()
                     .font_semibold()
                     .text_color(label_color)

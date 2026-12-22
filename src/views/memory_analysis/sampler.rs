@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -252,7 +253,10 @@ impl ZedisMemoryAnalysis {
                         let key_separator = key_separator.clone();
                         let mut acc = acc;
                         async move {
+                            let sampled_at = crate::insights::now();
                             for item in &keys_memory_usage {
+                                acc.insights
+                                    .add(&item.key, item.memory_usage, item.ttl, &key_separator, sampled_at);
                                 acc.add(
                                     KeySample {
                                         key: &item.key,
@@ -338,6 +342,7 @@ impl ZedisMemoryAnalysis {
                     this.scan_error = Some(err);
                     this.recommendations.clear();
                 } else {
+                    crate::insights::scan(&server_id, db, acc.insights, ratio);
                     this.status = AnalysisStatus::Finished;
                     this.progress = "100%".into();
                     this.progress_value = 100;

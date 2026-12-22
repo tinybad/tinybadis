@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -190,7 +191,7 @@ pub async fn copy_preflight(src: &ServerDb, dst: &ServerDb, key: &str) -> Result
 /// Whether `dst` refuses `payload` as another server's (see
 /// [`copy_preflight`]).
 async fn target_refuses(dst: &ServerDb, payload: &[u8]) -> Result<bool> {
-    let probe = format!("zedis:copy-probe:{}", uuid::Uuid::now_v7().simple());
+    let probe = format!("tinybadis:copy-probe:{}", uuid::Uuid::now_v7().simple());
     let mut target = dst.connection().await?;
     let answer: redis::RedisResult<()> = cmd("RESTORE")
         .arg(&probe)

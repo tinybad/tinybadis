@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -226,11 +227,11 @@ pub(crate) fn open_redis_urls(urls: Vec<String>, cx: &mut App) {
     };
     let store = cx.global::<ZedisGlobalStore>().clone();
     if is_zedis_deep_link(&url) {
-        info!(url = %redact_url(&url), "opening zedis deep link");
+        info!(url = %redact_url(&url), "opening tinybadis deep link");
         store.update(cx, |state, cx| match DeepLink::parse(url.trim()) {
             Ok(link) => state.open_deep_link(link, cx),
             Err(e) => {
-                warn!(error = %e, url = %redact_url(&url), "zedis deep link rejected");
+                warn!(error = %e, url = %redact_url(&url), "tinybadis deep link rejected");
                 let locale = state.locale().to_string();
                 let message = t!("common.deep_link_invalid", error = e.to_string(), locale = &locale).to_string();
                 cx.emit(GlobalEvent::Notification(NotificationAction::new_error(message.into())));

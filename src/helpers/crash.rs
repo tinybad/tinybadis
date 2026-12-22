@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -124,7 +125,7 @@ fn panic_message(info: &PanicHookInfo<'_>) -> String {
 
 fn format_report(context: &CrashContext, message: &str, location: &str, thread: &str, backtrace: &str) -> String {
     format!(
-        "Zedis crash report\n\
+        "tinybadis crash report\n\
          time: {}\n\
          version: {} ({})\n\
          renderer: {}\n\
@@ -215,7 +216,7 @@ mod tests {
     #[test]
     fn a_report_the_hook_leaves_is_found_at_the_next_launch() {
         isolate_config();
-        leave_report("Zedis crash report\nmessage: left by the hook\n");
+        leave_report("tinybadis crash report\nmessage: left by the hook\n");
         let found = take_pending_crash().expect("the report is pending");
         assert_eq!(found.summary, "left by the hook");
         assert!(found.path.starts_with(logs_dir().expect("logs dir")));

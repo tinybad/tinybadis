@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 //! The Zedis desktop application, as a library.
 //!
 //! The binary next to this file is a five-line shim. The split exists so the
@@ -92,6 +93,8 @@ mod test_support;
 // An OS allow-list would follow the build into the browser ("not linux"), so
 // the family gate is the outer one — the same shape the `tray-icon`
 // dependency carries in Cargo.toml.
+mod insights;
+mod lab;
 #[cfg(all(not(target_family = "wasm"), not(target_os = "linux")))]
 pub mod tray;
 pub mod views;
@@ -144,7 +147,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         config_dir,
         is_app_store_build = is_app_store_build(),
         sys_locale = ?get_locale(),
-        "zedis launch"
+        "tinybadis launch"
     );
     if is_smoke_test() {
         // Smoke watchdog: in the 0.4.5/0.4.6 Windows failure mode (hidden
@@ -174,7 +177,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     // process with the link as an argument, which hands it off the same way.
     app.on_open_urls(|urls| post_instance_message(InstanceMessage { urls }));
     let app_state = ZedisAppState::try_new().unwrap_or_else(|e| {
-        error!(error = %e, "zedis.toml could not be loaded; starting with defaults");
+        error!(error = %e, "tinybadis.toml could not be loaded; starting with defaults");
         ZedisAppState::new()
     });
     if let Err(e) = get_servers() {
@@ -522,7 +525,7 @@ pub fn launch(cx: &mut App, app_state: ZedisAppState) {
             }),
             // macOS / Windows: custom-drawn title bar (transparent OS chrome).
             // Linux: server-side decorations show the title from
-            // `with_app_identity` ("Zedis") — see issue #106.
+            // `with_app_identity` ("tinybadis") — see issue #106.
             #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
             titlebar: Some(TitlebarOptions {
                 title: None,
@@ -793,7 +796,7 @@ fn open_logs_folder(_cx: &mut App) {
 #[cfg(not(target_family = "wasm"))]
 fn app_menus() -> Vec<Menu> {
     let mut app_items = vec![
-        MenuItem::action("About Zedis", MemuAction::About),
+        MenuItem::action("About tinybadis", MemuAction::About),
         MenuItem::separator(),
         MenuItem::action("Settings…", SettingsAction::Editor),
         MenuItem::separator(),
@@ -804,11 +807,11 @@ fn app_menus() -> Vec<Menu> {
         app_items.push(MenuItem::separator());
     }
     app_items.extend([
-        MenuItem::action("Hide Zedis", MemuAction::Hide),
+        MenuItem::action("Hide tinybadis", MemuAction::Hide),
         MenuItem::action("Hide Others", MemuAction::HideOthers),
         MenuItem::action("Show All", MemuAction::ShowAll),
         MenuItem::separator(),
-        MenuItem::action("Quit Zedis", MemuAction::Quit),
+        MenuItem::action("Quit tinybadis", MemuAction::Quit),
     ]);
     let menu = |name: &'static str, items: Vec<MenuItem>| Menu {
         name: name.into(),
@@ -816,7 +819,7 @@ fn app_menus() -> Vec<Menu> {
         disabled: false,
     };
     vec![
-        menu("Zedis", app_items),
+        menu("tinybadis", app_items),
         menu(
             "File",
             vec![

@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -239,7 +240,7 @@ impl InstanceServer {
     /// calling `on_message` (from that thread) for each authenticated one.
     pub fn serve(self, on_message: impl Fn(InstanceMessage) + Send + 'static) {
         let spawned = std::thread::Builder::new()
-            .name("zedis-instance".to_string())
+            .name("tinybadis-instance".to_string())
             .spawn(move || {
                 for stream in self.listener.incoming() {
                     let Ok(stream) = stream else {

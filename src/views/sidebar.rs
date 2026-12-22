@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -493,7 +494,7 @@ impl ZedisSidebar {
                         .overflow_hidden()
                         .child(img(mark).flex_none().size(rems(1.125)))
                         .child(
-                            Label::new(SharedString::from("ZEDIS"))
+                            Label::new(SharedString::from("tinybadis"))
                                 .text_sm()
                                 .font_semibold()
                                 .text_color(label_color)

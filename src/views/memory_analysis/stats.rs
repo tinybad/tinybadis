@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -311,6 +312,7 @@ pub(super) fn build_type_rows(
 /// loop and the offline RDB parse share [`add`](Self::add) so the two
 /// pipelines can't drift apart.
 pub(super) struct AnalysisAccumulators {
+    pub(super) insights: crate::insights::Scan,
     /// Every prefix path, one entry per level (see [`MAX_PREFIX_DEPTH`]).
     pub(super) prefix_map: HashMap<String, PrefixStats>,
     /// `(type, encoding)` → its share of the sample.
@@ -324,6 +326,7 @@ pub(super) struct AnalysisAccumulators {
 impl AnalysisAccumulators {
     pub(super) fn new() -> Self {
         Self {
+            insights: Default::default(),
             prefix_map: HashMap::new(),
             type_map: HashMap::new(),
             single_groups: SingleKeyTopGroups::new(TOP_N),

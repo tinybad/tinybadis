@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -80,7 +81,7 @@ pub fn with_keepalive(info: ConnectionInfo) -> ConnectionInfo {
 /// silently ship that number to Redis instead — it reported `zedis:v0.1.0` for
 /// a while after the crate was split out. `client_name_matches_app_version` in
 /// the app crate locks the two together.
-const CLIENT_NAME: &str = concat!("zedis:v", env!("CARGO_PKG_VERSION"));
+const CLIENT_NAME: &str = concat!("tinybadis:v", env!("CARGO_PKG_VERSION"));
 
 /// The `CLIENT SETNAME` value this build reports to Redis, e.g. `zedis:v0.5.4`.
 pub fn client_name() -> &'static str {
@@ -213,7 +214,7 @@ pub(crate) async fn configure_client_connection(conn: &mut impl ConnectionLike) 
     pipe.cmd("CLIENT").arg("SETNAME").arg(CLIENT_NAME);
     // `CLIENT SETINFO` fills the `lib-name` / `lib-ver` columns of
     // `CLIENT LIST`.
-    for (field, value) in [("LIB-NAME", "zedis"), ("LIB-VER", env!("CARGO_PKG_VERSION"))] {
+    for (field, value) in [("LIB-NAME", "tinybadis"), ("LIB-VER", env!("CARGO_PKG_VERSION"))] {
         pipe.cmd("CLIENT").arg("SETINFO").arg(field).arg(value);
     }
     pipe.cmd("CLIENT").arg("NO-EVICT").arg("ON");

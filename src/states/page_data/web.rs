@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -205,7 +206,7 @@ pub fn save_preferences(toml: &str) {
     if let Some(bridge) = bridge_page_data() {
         bridge.put_row(
             "preferences".to_string(),
-            "zedis.toml".to_string(),
+            "tinybadis.toml".to_string(),
             Some(toml.to_string()),
         );
     }

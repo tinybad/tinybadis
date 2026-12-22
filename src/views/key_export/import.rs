@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -288,7 +289,7 @@ fn parse_picked_readable(bytes: &[u8]) -> Result<Vec<ReadableEntry>, String> {
     let format = sniff_import_format(bytes).map_err(|e| e.to_string())?;
     if format == ImportFormat::Binary {
         return Err(
-            "binary .zedis-dump bundles are imported in the desktop app; choose a JSON or CSV export".to_string(),
+            "binary .tinybadis-dump bundles are imported in the desktop app; choose a JSON or CSV export".to_string(),
         );
     }
     let text = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;

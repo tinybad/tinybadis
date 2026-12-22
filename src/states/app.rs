@@ -1,3 +1,4 @@
+// Modified by tinybadis contributors. See NOTICE.
 // Copyright 2026 Tree xie.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -656,10 +657,10 @@ impl ZedisAppState {
         let loaded = load_config_with_recovery(path, |text| toml::from_str::<Self>(text).map_err(|e| e.to_string()))?;
         match &loaded.recovery {
             Some(ConfigRecovery::RestoredFromBackup { corrupt_path, .. }) => {
-                warn!(corrupt = %corrupt_path.display(), "zedis.toml was unreadable; restored from backup")
+                warn!(corrupt = %corrupt_path.display(), "tinybadis.toml was unreadable; restored from backup")
             }
             Some(ConfigRecovery::Reset { corrupt_path, .. }) => {
-                error!(corrupt = %corrupt_path.display(), "zedis.toml was unreadable and no backup parsed; reset to defaults")
+                error!(corrupt = %corrupt_path.display(), "tinybadis.toml was unreadable and no backup parsed; reset to defaults")
             }
             None => {}
         }
@@ -1355,7 +1356,7 @@ mod upgrade_fixtures {
     const V0_6_0: &str = include_str!("fixtures/zedis-v0.6.0.toml");
 
     fn load(fixture: &str) -> ZedisAppState {
-        toml::from_str(fixture).expect("an old zedis.toml must keep parsing")
+        toml::from_str(fixture).expect("an old tinybadis.toml must keep parsing")
     }
 
     #[test]
